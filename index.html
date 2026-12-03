@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="BETHEBOSS — Treinamento, disciplina e evolução. Transforme sua rotina em uma jornada de superação pessoal.">
+<meta name="theme-color" content="#0C120E">
+<title>BETHEBOSS | Treinamento, Disciplina e Evolução</title>
+
+<style>
+:root {
+    --background: #0C120E;
+    --surface: #172219;
+    --gold: #CCA65B;
+    --text: #F1F3ED;
+    --muted: #A3AFA5;
+    --border: #665C3D;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.7;
+}
+
+header {
+    background: #090E0B;
+    border-bottom: 1px solid var(--border);
+    padding: 24px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.logo {
+    color: var(--gold);
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-decoration: none;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: var(--gold);
+}
+
+.hero {
+    min-height: 540px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 80px 24px;
+    background:
+        radial-gradient(ellipse at top, #39432D, transparent 65%),
+        linear-gradient(160deg, #172219, #090E0B);
+    border-bottom: 1px solid var(--border);
+}
+
+.beta {
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 5px 18px;
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-bottom: 30px;
+}
+
+.hero h1 {
+    font-size: clamp(42px, 8vw, 90px);
+    line-height: 1.1;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 3px;
+}
+
+.hero h2 {
+    font-size: clamp(20px, 4vw, 35px);
+    margin: 18px 0;
+}
+
+.hero p {
+    max-width: 650px;
+    color: var(--muted);
+    font-size: 18px;
+}
+
+.button {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--background);
+    font-weight: 800;
+    text-decoration: none;
+    padding: 16px 30px;
+    border-radius: 5px;
+    margin-top: 30px;
+}
+
+section {
+    max-width: 1150px;
+    margin: auto;
+    padding: 65px 24px;
+}
+
+.section-title {
+    color: var(--gold);
+    font-size: 30px;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-bottom: 30px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 26px;
+}
+
+.card h3 {
+    color: var(--gold);
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.card p {
+    color: var(--muted);
+}
+
+.number {
+    color: var(--gold);
+    font-size: 32px;
+    font-weight: 900;
+    margin-bottom: 12px;
+}
+
+.manifesto {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+}
+
+.manifesto h2 {
+    color: var(--gold);
+    font-size: clamp(26px, 5vw, 44px);
+    max-width: 800px;
+    margin: 0 auto 20px;
+}
+
+.manifesto p {
+    color: var(--muted);
+    max-width: 700px;
+    margin: auto;
+}
+
+footer {
+    padding: 40px 24px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    background: #090E0B;
+}
+
+footer a {
+    display: inline-block;
+    color: var(--gold);
+    text-decoration: none;
+    margin: 8px 12px;
+    font-size: 14px;
+}
+
+footer p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+    header {
+        justify-content: center;
+        text-align: center;
+    }
+
+    nav {
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .hero {
+        min-height: 480px;
+        padding: 60px 20px;
+    }
+
+    section {
+        padding: 40px 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a class="logo" href="index.html">BETHEBOSS</a>
+
+    <nav>
+        <a href="#sobre">Sobre</a>
+        <a href="#recursos">Recursos</a>
+        <a href="suporte.html">Suporte</a>
+    </nav>
+</header>
+
+<main>
+
+<div class="hero">
+    <span class="beta">BETA 1 · ANDROID</span>
+
+    <h1>BE THE BOSS</h1>
+
+    <h2>SUA NOVA FASE COMEÇA AQUI.</h2>
+
+    <p>
+        Transforme sua rotina em uma jornada de treinamento,
+        disciplina e evolução. Cumpra missões, supere seus
+        limites com responsabilidade e conquiste sua próxima patente.
+    </p>
+
+    <a href="#sobre" class="button">
+        CONHEÇA SUA PRÓXIMA MISSÃO
+    </a>
+
+    <p style="font-size:13px; margin-top:22px;">
+        Em breve na Google Play
+    </p>
+</div>
+
+<section id="sobre">
+
+    <h2 class="section-title">MAIS QUE UM TREINAMENTO.</h2>
+
+    <p class="subtitle">
+        O BETHEBOSS transforma atividades físicas e disciplina
+        diária em uma experiência de evolução pessoal inspirada
+        em um universo militar fictício.
+    </p>
+
+    <div class="grid">
+
+        <article class="card">
+            <div class="number">01</div>
+            <h3>TREINAMENTO</h3>
+            <p>
+                Complete missões físicas e acompanhe seu progresso
+                por meio de metas individuais.
+            </p>
+        </article>
+
+        <article class="card">
+            <div class="number">02</div>
+            <h3>DISCIPLINA</h3>
+            <p>
+                Desenvolva consistência e transforme pequenas
+                conquistas em hábitos duradouros.
+            </p>
+        </article>
+
+        <article class="card">
+            <div class="number">03</div>
+            <h3>EVOLUÇÃO</h3>
+            <p>
+                Conquiste experiência, avance pelas patentes
+                e construa sua trajetória de Recruta a BOSS.
+            </p>
+        </article>
+
+    </div>
+</section>
+
+<section id="recursos">
+
+    <h2 class="section-title">SEU UNIVERSO OPERACIONAL</h2>
+
+    <div class="grid">
+
+        <article class="card">
+            <h3>MISSÕES DIÁRIAS</h3>
+            <p>
+                Objetivos de treinamento para incentivar
+                sua evolução e consistência.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>PATENTES MILITARES</h3>
+            <p>
+                Nove etapas de progressão, começando como
+                Recruta até conquistar o nível BOSS.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>LIGAS E RANKINGS</h3>
+            <p>
+                Participe de competições e acompanhe sua
+                classificação entre os operadores.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>ARSENAL BOSS</h3>
+            <p>
+                Conquiste moedas virtuais e adquira
+                equipamentos e itens cosméticos.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>AVATARES OPERACIONAIS</h3>
+            <p>
+                Personagens masculinos e femininos com
+                evolução visual conforme suas patentes.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>INSTRUTOR-CHEFE</h3>
+            <p>
+                Orientações e mensagens motivacionais
+                durante sua jornada de desenvolvimento.
+            </p>
+        </article>
+
+    </div>
+
+</section>
+
+<div class="manifesto">
+    <section>
+
+        <h2>
+            A MAIOR COMPETIÇÃO É CONTRA
+            QUEM VOCÊ FOI ONTEM.
+        </h2>
+
+        <p>
+            Sua evolução começa com uma decisão.
+            Respeite seus limites, mantenha a disciplina
+            e avance um dia de cada vez.
+        </p>
+
+    </section>
+</div>
+
+<section>
+
+    <h2 class="section-title">BETHEBOSS BETA 1</h2>
+
+    <div class="card">
+        <h3>PREPARE-SE PARA A OPERAÇÃO</h3>
+        <p>
+            A primeira versão do BETHEBOSS será disponibilizada
+            gratuitamente e sem anúncios, inicialmente para
+            dispositivos Android. Aplicativo destinado a
+            pessoas com idade mínima de 16 anos.
+        </p>
+    </div>
+
+    <p style="color:var(--muted); font-size:13px; margin-top:20px;">
+        O BETHEBOSS não possui vínculo com instituições
+        militares oficiais e não substitui orientação
+        médica ou acompanhamento profissional de atividades físicas.
+    </p>
+
+</section>
+
+</main>
+
+<footer>
+
+    <div class="logo">BETHEBOSS</div>
+
+    <p>TREINAMENTO · DISCIPLINA · EVOLUÇÃO</p>
+
+    <div style="margin-top:25px;">
+        <a href="privacidade.html">Política de Privacidade</a>
+        <a href="termos.html">Termos de Utilização</a>
+        <a href="exclusao.html">Exclusão de Conta</a>
+        <a href="suporte.html">Suporte</a>
+    </div>
+
+    <p>
+        © 2026 BETHEBOSS.<br>
+        Desenvolvido no Brasil.
+    </p>
+
+</footer>
+
+</body>
+</html>
