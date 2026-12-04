@@ -268,8 +268,8 @@ section {
 
 .trailer-section {
     background:
-      radial-gradient(ellipse at center,#CCA65B12,transparent 65%),
-      #080D0A;
+        radial-gradient(ellipse at center,#CCA65B12,transparent 65%),
+        #080D0A;
 }
 
 .trailer-layout {
@@ -309,6 +309,17 @@ section {
     width: 100%;
     height: 100%;
     border: 0;
+}
+
+.video-note {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.video-note a:hover {
+    color: var(--gold);
 }
 
 .art-grid {
@@ -548,8 +559,7 @@ section {
 
 .manifesto {
     padding: 95px 20px;
-    background:
-        linear-gradient(135deg,#253321,#080D0A);
+    background: linear-gradient(135deg,#253321,#080D0A);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
     text-align: center;
@@ -995,17 +1005,22 @@ dialog img {
         </div>
 
         <div>
-            <div class="video-frame">
+            <div class="video-frame" id="trailer-frame">
                 <iframe
-                    src="https://www.youtube-nocookie.com/embed/jI9aWtDB6Bk?rel=0"
+                    id="trailer-player"
+                    src="https://www.youtube-nocookie.com/embed/jI9aWtDB6Bk?rel=0&amp;enablejsapi=1&amp;playsinline=1&amp;loop=1&amp;playlist=jI9aWtDB6Bk&amp;origin=https%3A%2F%2Fmariahmsf9-hub.github.io"
                     title="Trailer promocional BETHEBOSS"
-                    loading="lazy"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowfullscreen>
                 </iframe>
             </div>
 
-            <p style="text-align:center;margin-top:12px;font-size:13px;color:#A3AFA5">
+            <p class="video-note">
+                O trailer inicia automaticamente sem som.
+                Utilize os controles do vídeo para ativar o áudio.
+            </p>
+
+            <p class="video-note">
                 <a href="https://youtube.com/shorts/jI9aWtDB6Bk"
                    target="_blank"
                    rel="noopener noreferrer">
@@ -1093,6 +1108,7 @@ dialog img {
         </div>
 
         <div class="character-controls">
+
             <button class="character-button active"
                     id="male-button"
                     aria-pressed="true">
@@ -1104,6 +1120,7 @@ dialog img {
                     aria-pressed="false">
                 OPERADORA
             </button>
+
         </div>
 
         <div class="character-layout">
@@ -1131,6 +1148,7 @@ dialog img {
                 </p>
 
                 <div class="rank-navigation">
+
                     <button class="arrow-button"
                             id="previous-rank"
                             aria-label="Patente anterior">
@@ -1142,13 +1160,12 @@ dialog img {
                             aria-label="Próxima patente">
                         &#8594;
                     </button>
+
                 </div>
 
-                <div class="rank-progress"
-                     id="rank-progress"></div>
+                <div class="rank-progress" id="rank-progress"></div>
 
-                <div class="rank-list"
-                     id="rank-list"></div>
+                <div class="rank-list" id="rank-list"></div>
 
             </div>
 
@@ -1481,13 +1498,20 @@ dialog img {
 </footer>
 
 <dialog id="image-dialog">
+
     <button class="close-image" id="close-image">
         FECHAR
     </button>
+
     <img id="expanded-image" alt="Arte promocional ampliada">
+
 </dialog>
 
 <script>
+
+/* =========================================
+   GALERIA DE EVOLUÇÃO DOS PERSONAGENS
+   ========================================= */
 
 const ranks = [
 
@@ -1617,8 +1641,10 @@ function updateCharacter() {
         );
 
         button.addEventListener("click", () => {
+
             currentRank = index;
             updateCharacter();
+
         });
 
         rankList.appendChild(button);
@@ -1636,36 +1662,60 @@ function selectCharacter(type) {
     maleButton.classList.toggle("active",maleSelected);
     femaleButton.classList.toggle("active",!maleSelected);
 
-    maleButton.setAttribute("aria-pressed",String(maleSelected));
-    femaleButton.setAttribute("aria-pressed",String(!maleSelected));
+    maleButton.setAttribute(
+        "aria-pressed",
+        String(maleSelected)
+    );
+
+    femaleButton.setAttribute(
+        "aria-pressed",
+        String(!maleSelected)
+    );
 
     updateCharacter();
 
 }
 
 maleButton.addEventListener("click", () => {
+
     selectCharacter("masculinos");
+
 });
 
 femaleButton.addEventListener("click", () => {
+
     selectCharacter("femininos");
+
 });
 
 previousButton.addEventListener("click", () => {
+
     if(currentRank > 0) {
+
         currentRank--;
         updateCharacter();
+
     }
+
 });
 
 nextButton.addEventListener("click", () => {
+
     if(currentRank < ranks.length - 1) {
+
         currentRank++;
         updateCharacter();
+
     }
+
 });
 
 updateCharacter();
+
+
+/* =========================================
+   AMPLIAÇÃO DAS ARTES PROMOCIONAIS
+   ========================================= */
 
 const dialog = document.getElementById("image-dialog");
 const expandedImage = document.getElementById("expanded-image");
@@ -1673,9 +1723,11 @@ const expandedImage = document.getElementById("expanded-image");
 document.querySelectorAll(".zoom-image").forEach(image => {
 
     function expand() {
+
         expandedImage.src = image.src;
         expandedImage.alt = image.alt;
         dialog.showModal();
+
     }
 
     image.addEventListener("click",expand);
@@ -1683,8 +1735,10 @@ document.querySelectorAll(".zoom-image").forEach(image => {
     image.addEventListener("keydown",event => {
 
         if(event.key === "Enter" || event.key === " ") {
+
             event.preventDefault();
             expand();
+
         }
 
     });
@@ -1693,18 +1747,146 @@ document.querySelectorAll(".zoom-image").forEach(image => {
 
 document.getElementById("close-image")
     .addEventListener("click", () => {
+
         dialog.close();
+
     });
 
 dialog.addEventListener("click",event => {
 
     if(event.target === dialog) {
+
         dialog.close();
+
     }
 
 });
 
+
+/* =========================================
+   REPRODUÇÃO AUTOMÁTICA DO TRAILER
+   ========================================= */
+
+let trailerPlayer = null;
+let trailerVisible = false;
+let trailerReady = false;
+
+const trailerFrame =
+    document.getElementById("trailer-frame");
+
+const reducedMotion =
+    window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+function controlTrailer() {
+
+    if(!trailerReady || !trailerPlayer) {
+
+        return;
+
+    }
+
+    if(
+        trailerVisible &&
+        !document.hidden &&
+        !reducedMotion
+    ) {
+
+        trailerPlayer.playVideo();
+
+    } else if (!trailerVisible || document.hidden) {
+
+        trailerPlayer.pauseVideo();
+
+    }
+
+}
+
+window.onYouTubeIframeAPIReady = function() {
+
+    trailerPlayer = new YT.Player("trailer-player", {
+
+        events: {
+
+            onReady: function(event) {
+
+                trailerPlayer = event.target;
+                trailerReady = true;
+
+                event.target.mute();
+
+                controlTrailer();
+
+            },
+
+            onStateChange: function(event) {
+
+                if(
+                    event.data === YT.PlayerState.ENDED &&
+                    trailerVisible &&
+                    !document.hidden &&
+                    !reducedMotion
+                ) {
+
+                    event.target.seekTo(0,true);
+                    event.target.playVideo();
+
+                }
+
+            }
+
+        }
+
+    });
+
+};
+
+if("IntersectionObserver" in window) {
+
+    const trailerObserver = new IntersectionObserver(
+
+        function(entries) {
+
+            entries.forEach(function(entry) {
+
+                trailerVisible =
+                    entry.isIntersecting &&
+                    entry.intersectionRatio >= 0.5;
+
+                controlTrailer();
+
+            });
+
+        },
+
+        {
+
+            threshold: [0,0.5,1]
+
+        }
+
+    );
+
+    trailerObserver.observe(trailerFrame);
+
+}
+
+document.addEventListener(
+
+    "visibilitychange",
+
+    function() {
+
+        controlTrailer();
+
+    }
+
+);
+
 </script>
+
+<script src="https://www.youtube.com/iframe_api"></script>
 
 </body>
 </html>
