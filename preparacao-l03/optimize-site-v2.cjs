@@ -3,7 +3,8 @@ const { join } = require('node:path');
 const sharp = require(process.argv[2]);
 const [, , , desktopArt, officialBadges, repo] = process.argv;
 
-const artNames = ['01-hero', '02-ponto-de-partida', '03-missoes-diarias', '04-progresso', '05-mediapipe', '06-ligas', '07-arsenal', '08-comparativo'];
+// The annual-pass artwork stays outside the repository until installments are verified.
+const artNames = ['01-hero', '02-ponto-de-partida', '03-missoes-diarias', '04-progresso', '05-mediapipe', '06-ligas', '07-arsenal', '09-investir-em-voce', '11-central-de-comando-faq'];
 
 async function optimize(input, output, options) {
   const { width, height, format } = await sharp(input).metadata();
