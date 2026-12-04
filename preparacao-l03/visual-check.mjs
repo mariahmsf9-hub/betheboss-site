@@ -30,12 +30,17 @@ const browser = await chromium.launch({executablePath:chromePath, headless:true}
 const measurements = [];
 try {
   const publicHtml = await (await fetch(origin)).text();
-  assert.doesNotMatch(publicHtml, /artes-privadas\/|08-comparativo|09-oferta-comercial|10-passe-operacional|11-investir-em-voce|12x de|70,10|UM ANO INTEIRO POR MENOS|POR QUE UM PASSE ANUAL/i);
+  assert.doesNotMatch(publicHtml, /artes-privadas\/|08-comparativo|09-oferta-comercial|10-passe-operacional|09-investir-em-voce|12x de|dados ilustrativos|aria-valuenow/i);
   for (const name of ['08-comparativo.webp','09-oferta-comercial.webp','10-passe-operacional.webp','10-passe-operacional-anual.webp']) {
     assert.equal((await fetch(origin+'/comercial-media/v2/'+name)).status,404);
   }
   if (privateOrigin) {
     assert.equal((await fetch(privateOrigin+'/preparacao-l03/orders-preview/portal.html')).status,404);
+    const publicPage = await browser.newPage();
+    await publicPage.goto(origin, {waitUntil:'domcontentloaded'});
+    assert.equal(await publicPage.locator('.season-availability, .season-notice, .pass-installment').count(),0);
+    assert.equal(await publicPage.locator('#temporada-modelo, #aquisicao-modelo').count(),2);
+    await publicPage.close();
   }
   for (const width of [320, 390, 768, 1440, 1920]) {
     const page = await browser.newPage({viewport:{width,height:width > 800 ? 1000 : 844}});
@@ -91,28 +96,54 @@ try {
         return {loaded: image.naturalWidth > 0, proportional: Math.abs(rect.width / rect.height - image.naturalWidth / image.naturalHeight) < .015};
       });
     });
-    assert.equal(artReport.length,privateOrigin ? 10 : 9);
+    assert.equal(artReport.length,privateOrigin ? 9 : 8);
     assert.ok(artReport.every(art => art.loaded && art.proportional));
     assert.equal(await page.locator('.hero-equivalence strong').textContent(),'R$ 0,14');
     assert.doesNotMatch(await page.locator('.hero-copy').textContent(),/49,90/);
     assert.equal(await page.locator('#investimento + #passe + #suporte').count(),1);
     assert.equal(await page.locator('#valor, .value-comparison, .annual-reason, .private-offer-art').count(),0);
-    assert.equal(await page.locator('#investimento > .section-copy, #passe .offer, #passe .benefits, #condicoes-parcelamento').count(),0);
-    assert.equal(await page.locator('#investimento h2').evaluate(heading => getComputedStyle(heading).clipPath),'inset(50%)');
-    assert.match(await page.locator('#investimento img').getAttribute('alt'),/365 dias.*R\$ 0,14.*R\$ 4,16.*equivalências/);
+    assert.equal(await page.locator('#investimento img, #investimento figure, #passe .offer, #passe .benefits').count(),0);
+    assert.equal(await page.locator('#investimento h2').textContent(),'SEU PRÓXIMO NÍVEL COMEÇA AQUI.');
+    assert.equal(await page.locator('#investimento .investment-highlight').textContent(),'Invista pouco. Evolua todos os dias.');
     const purchase = page.locator('.pass-purchase');
     assert.match(await purchase.textContent(),/R\$ 49,90.*valor total anual/s);
-    assert.match(await purchase.textContent(),/365 dias.*Pagamento único.*sem renovação automática/s);
+    assert.match(await purchase.textContent(),/365 dias de acesso premium.*Uma única aquisição.*sem renovação automática/s);
     assert.match(await purchase.textContent(),/Compras ainda indisponíveis/);
-    assert.doesNotMatch(await purchase.textContent(),/0,14|4,16|12x/);
-    assert.equal(await purchase.locator('.channels').evaluate(channels => getComputedStyle(channels).justifyContent),'center');
+    const channels = purchase.locator('.channels');
+    const buttons = await channels.locator('a').all();
+    const [play, direct] = await Promise.all(buttons.map(button => button.boundingBox()));
+    assert.ok([play,direct].every(rect => rect.height >= 64 && rect.height <= 76));
+    assert.equal(play.width,direct.width);
+    if (width <= 780) {
+      assert.ok(play.y + play.height < direct.y);
+      assert.equal(play.width,(await channels.boundingBox()).width);
+    } else {
+      assert.equal(play.y,direct.y);
+      assert.ok(play.x + play.width < direct.x);
+    }
     assert.equal(await page.locator('.private-pass-art').count(),privateOrigin ? 1 : 0);
     if (privateOrigin) {
       assert.equal(await page.locator('figcaption').filter({hasText:'PARCELAMENTO NÃO VALIDADO'}).count(),1);
       assert.equal(await page.locator('#passe .private-pass-art + .pass-purchase').count(),1);
+      const installment = purchase.locator('.pass-installment');
+      assert.equal(await installment.textContent(),'12x de R$ 4,16');
+      assert.match(await purchase.locator('.pass-installment-note').textContent(),/sujeito à confirmação/);
+      assert.ok(await installment.evaluate(element => parseFloat(getComputedStyle(element).fontSize)) >
+        await purchase.locator('.pass-total strong').evaluate(element => parseFloat(getComputedStyle(element).fontSize)));
+      const season = page.locator('#passe > .season-availability');
+      assert.match(await season.locator('.season-demo-label').textContent(),/dados ilustrativos, sem vendas reais/);
+      const meter = season.getByRole('progressbar');
+      const occupied = Number(await meter.getAttribute('aria-valuenow'));
+      assert.equal(occupied,18);
+      assert.equal(Number(await season.locator('[data-season-available]').textContent()) + occupied,50);
+      const bar = await meter.boundingBox();
+      const fill = await meter.locator('.season-fill').boundingBox();
+      assert.ok(Math.abs(fill.width / bar.width - occupied / 50) < .015);
+    } else {
+      assert.doesNotMatch(await purchase.textContent(),/4,16|12x/);
     }
-    const sections = [['investimento','#investimento','',1100,1250],
-      ['faq','#suporte','#suporte .faq',1000,1200]];
+    assert.equal(await page.locator('.season-notice').count(),0);
+    const sections = [['faq','#suporte','#suporte .faq',1000,1200]];
     if (privateOrigin) sections.push(['passe','#passe','#passe .pass-purchase',1200,1400]);
     const dimensions = {};
     for (const [name,sectionSelector,textSelector,min,max] of sections) {
@@ -153,7 +184,7 @@ try {
     } else {
       assert.ok(leftBounds.y + leftBounds.height < rightBounds.y);
     }
-    measurements.push({viewport:width, art:dimensions, faqColumns:width > 780 ? 2 : 1});
+    measurements.push({viewport:width, art:dimensions, button:[Math.round(play.width),Math.round(play.height)], faqColumns:width > 780 ? 2 : 1});
     assert.equal(await page.locator('.league-list li').count(), 8);
     assert.equal(await page.locator('.faq details').count(), 16);
     assert.equal(await page.locator('header a[href="#passe"], #fundadores').count(), 0);
@@ -176,9 +207,16 @@ try {
     }
     await page.getByRole('link',{name:'CONHEÇA SUA NOVA MISSÃO',exact:true}).click();
     assert.equal(new URL(page.url()).hash,'#aplicativo');
-    for (const [channel,id] of [['Google Play','canais'],['Mercado Pago','compra-direta']]) {
+    for (const [channel,id] of [['ADQUIRIR PELA GOOGLE PLAY','canais'],['ADQUIRIR PELO MERCADO PAGO','compra-direta']]) {
       await page.getByRole('link',{name:channel,exact:true}).click();
       assert.notEqual(await page.locator('#'+id).getAttribute('open'),null);
+    }
+    if (privateOrigin && width === 390) {
+      const meter = page.getByRole('progressbar',{name:'Ocupação da temporada inaugural'});
+      await page.clock.install();
+      await page.clock.fastForward(60000);
+      assert.equal(await meter.getAttribute('aria-valuenow'),'18');
+      assert.equal(await page.locator('.season-notice').count(),0);
     }
     await page.getByText('Preciso frequentar uma academia?',{exact:true}).click();
     assert.notEqual(await page.getByText('Preciso frequentar uma academia?',{exact:true}).locator('..').getAttribute('open'),null);

@@ -149,24 +149,46 @@
         <figure class="art"><img src="comercial-media/v2/07-arsenal.webp" width="1448" height="1086" loading="lazy" alt="Operador e conceitos de equipamentos do Arsenal BOSS"><figcaption class="concept">PRÉVIA CONCEITUAL — PERSONALIZAÇÃO VISUAL PLANEJADA PARA FUTURAS ATUALIZAÇÕES.</figcaption></figure>
       </div>
     </section>
-    <section class="section wrap commercial-section" id="investimento" aria-labelledby="investimento-titulo">
-      <h2 class="visually-hidden" id="investimento-titulo">Quanto custa investir em você?</h2>
-      <figure class="art">
-        <img src="comercial-media/v2/09-investir-em-voce.webp" width="1448" height="1086" loading="lazy" alt="365 dias de treinamento, disciplina e evolução. R$ 0,14 por dia ou R$ 4,16 por mês são equivalências aproximadas do Passe Operacional Anual, com pagamento único e sem cobrança diária.">
-      </figure>
+    <section class="section wrap commercial-section investment-copy" id="investimento" aria-labelledby="investimento-titulo">
+      <p class="eyebrow">Invista na sua evolução</p>
+      <h2 id="investimento-titulo">SEU PRÓXIMO NÍVEL COMEÇA AQUI.</h2>
+      <p>Mais do que um aplicativo de exercícios, o BETHEBOSS transforma sua rotina em uma jornada de evolução, disciplina e superação.</p>
+      <p>365 dias de desafios, conquistas, novas patentes e oportunidades para superar seus próprios limites.</p>
+      <p class="investment-highlight"><strong>Invista pouco. Evolua todos os dias.</strong></p>
     </section>
     <section class="section wrap commercial-section pass-section" id="passe" aria-labelledby="passe-titulo">
       <h2 id="passe-titulo">PASSE OPERACIONAL ANUAL</h2>
       <!-- private-pass-preview -->
       <div class="pass-purchase">
+        <!-- private-installment-preview -->
         <p class="pass-total"><strong>R$ 49,90</strong> <span>valor total anual</span></p>
-        <p class="pass-terms">365 dias de acesso. Pagamento único, sem mensalidades e sem renovação automática.</p>
+        <p class="pass-access"><strong>365 dias de acesso premium.</strong></p>
+        <p class="pass-terms">Uma única aquisição, sem mensalidades recorrentes e sem renovação automática.</p>
         <div class="channels">
-          <a class="button" href="#canais">Google Play</a>
-          <a class="button outline" href="#compra-direta">Mercado Pago</a>
+          <a class="button" href="#canais" aria-describedby="compras-indisponiveis">ADQUIRIR PELA GOOGLE PLAY</a>
+          <a class="button outline" href="#compra-direta" aria-describedby="compras-indisponiveis">ADQUIRIR PELO MERCADO PAGO</a>
         </div>
-        <p class="subnote">Lançamento em preparação. Compras ainda indisponíveis.</p>
+        <p class="subnote" id="compras-indisponiveis">Lançamento em preparação. Compras ainda indisponíveis.</p>
       </div>
+      <template id="temporada-modelo">
+        <section class="season-availability" aria-labelledby="temporada-titulo">
+          <p class="eyebrow">Temporada inaugural</p>
+          <h3 id="temporada-titulo">APENAS 50 VAGAS</h3>
+          <!-- private-season-label -->
+          <p class="season-status" aria-live="polite"><strong data-season-available></strong> vagas disponíveis</p>
+          <div class="season-meter" role="progressbar" aria-label="Ocupação da temporada inaugural" aria-valuemin="0" aria-valuemax="50">
+            <span class="season-fill" aria-hidden="true"></span>
+          </div>
+          <p class="subnote"><span data-season-occupied></span> de 50 vagas preenchidas</p>
+        </section>
+      </template>
+      <template id="aquisicao-modelo">
+        <aside class="season-notice" role="status" aria-live="polite">
+          <strong>Novo operador na temporada</strong>
+          <p>Uma nova vaga acaba de ser preenchida.</p>
+        </aside>
+      </template>
+      <!-- private-season-preview -->
     </section>
 
     <section class="section wrap commercial-section help-section" id="suporte" aria-labelledby="faq-titulo">
