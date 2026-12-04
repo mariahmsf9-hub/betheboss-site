@@ -36,10 +36,13 @@ try {
   }
   if (privateOrigin) {
     assert.equal((await fetch(privateOrigin+'/preparacao-l03/orders-preview/portal.html')).status,404);
-    const publicPage = await browser.newPage();
+    assert.equal((await fetch(origin+'/temporada-previa.js')).status,404);
+    const publicPage = await browser.newPage({viewport:{width:320,height:844}});
     await publicPage.goto(origin, {waitUntil:'domcontentloaded'});
     assert.equal(await publicPage.locator('.season-availability, .season-notice, .pass-installment').count(),0);
     assert.equal(await publicPage.locator('#temporada-modelo, #aquisicao-modelo').count(),2);
+    assert.equal(await publicPage.locator('script[src="temporada-previa.js"]').count(),0);
+    assert.equal(await publicPage.evaluate(() => document.documentElement.scrollWidth),320);
     await publicPage.close();
   }
   for (const width of [320, 390, 768, 1440, 1920]) {
@@ -78,6 +81,7 @@ try {
       for (const id of ['investimento','passe','suporte']) {
         await page.locator('#'+id).screenshot({path:resolve(outputDir, 'BETHEBOSS-'+width+'-'+id+'.png'),style:screenshotStyle});
       }
+      await page.locator('.pass-commercial').screenshot({path:resolve(outputDir, 'BETHEBOSS-'+width+'-area-comercial.png'),style:screenshotStyle});
     }
     await page.locator('#trailer').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => window.trailerCalls?.includes('play'));
@@ -105,6 +109,17 @@ try {
     assert.equal(await page.locator('#investimento img, #investimento figure, #passe .offer, #passe .benefits').count(),0);
     assert.equal(await page.locator('#investimento h2').textContent(),'SEU PRÓXIMO NÍVEL COMEÇA AQUI.');
     assert.equal(await page.locator('#investimento .investment-highlight').textContent(),'Invista pouco. Evolua todos os dias.');
+    const investment = await page.locator('#investimento').boundingBox();
+    const headingLines = await page.locator('#investimento h2').evaluate(heading => {
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      return range.getClientRects().length;
+    });
+    if (width >= 1440) {
+      assert.ok(investment.width >= 1200 && investment.width <= 1400);
+      assert.equal(headingLines,1);
+      assert.ok(investment.height < 245,'compact investment section at '+width+'px: '+investment.height+'px');
+    }
     const purchase = page.locator('.pass-purchase');
     assert.match(await purchase.textContent(),/R\$ 49,90.*valor total anual/s);
     assert.match(await purchase.textContent(),/365 dias de acesso premium.*Uma única aquisição.*sem renovação automática/s);
@@ -112,33 +127,37 @@ try {
     const channels = purchase.locator('.channels');
     const buttons = await channels.locator('a').all();
     const [play, direct] = await Promise.all(buttons.map(button => button.boundingBox()));
-    assert.ok([play,direct].every(rect => rect.height >= 64 && rect.height <= 76));
+    assert.ok([play,direct].every(rect => rect.height >= 68 && rect.height <= 80));
     assert.equal(play.width,direct.width);
-    if (width <= 780) {
-      assert.ok(play.y + play.height < direct.y);
-      assert.equal(play.width,(await channels.boundingBox()).width);
-    } else {
-      assert.equal(play.y,direct.y);
-      assert.ok(play.x + play.width < direct.x);
-    }
+    assert.ok(play.y + play.height < direct.y);
+    assert.equal(play.width,(await channels.boundingBox()).width);
+    assert.equal(await channels.locator('.channel-icon, .channel-arrow').count(),4);
     assert.equal(await page.locator('.private-pass-art').count(),privateOrigin ? 1 : 0);
     if (privateOrigin) {
       assert.equal(await page.locator('figcaption').filter({hasText:'PARCELAMENTO NÃO VALIDADO'}).count(),1);
-      assert.equal(await page.locator('#passe .private-pass-art + .pass-purchase').count(),1);
+      assert.equal(await page.locator('#passe .private-pass-art + .pass-commercial').count(),1);
       const installment = purchase.locator('.pass-installment');
       assert.equal(await installment.textContent(),'12x de R$ 4,16');
       assert.match(await purchase.locator('.pass-installment-note').textContent(),/sujeito à confirmação/);
       assert.ok(await installment.evaluate(element => parseFloat(getComputedStyle(element).fontSize)) >
         await purchase.locator('.pass-total strong').evaluate(element => parseFloat(getComputedStyle(element).fontSize)));
-      const season = page.locator('#passe > .season-availability');
+      const season = page.locator('.pass-commercial > .season-availability');
       assert.match(await season.locator('.season-demo-label').textContent(),/dados ilustrativos, sem vendas reais/);
       const meter = season.getByRole('progressbar');
       const occupied = Number(await meter.getAttribute('aria-valuenow'));
-      assert.equal(occupied,18);
+      assert.ok(occupied >= 18 && occupied <= 21);
       assert.equal(Number(await season.locator('[data-season-available]').textContent()) + occupied,50);
-      const bar = await meter.boundingBox();
-      const fill = await meter.locator('.season-fill').boundingBox();
-      assert.ok(Math.abs(fill.width / bar.width - occupied / 50) < .015);
+      const dial = await season.locator('.season-ring').boundingBox();
+      assert.ok(dial.width >= 200 && Math.abs(dial.width-dial.height) < 1);
+      const offer = await purchase.boundingBox();
+      const terminal = await season.boundingBox();
+      if (width > 720) {
+        assert.ok(offer.x + offer.width < terminal.x);
+        assert.ok(Math.abs(offer.width / (offer.width + terminal.width) - .6) < .015);
+      } else {
+        assert.ok(offer.y + offer.height < terminal.y);
+        assert.ok(Math.abs(offer.width - terminal.width) < 1);
+      }
     } else {
       assert.doesNotMatch(await purchase.textContent(),/4,16|12x/);
     }
@@ -184,7 +203,8 @@ try {
     } else {
       assert.ok(leftBounds.y + leftBounds.height < rightBounds.y);
     }
-    measurements.push({viewport:width, art:dimensions, button:[Math.round(play.width),Math.round(play.height)], faqColumns:width > 780 ? 2 : 1});
+    measurements.push({viewport:width, art:dimensions, button:[Math.round(play.width),Math.round(play.height)],
+      investment:[Math.round(investment.width),Math.round(investment.height),headingLines], offerColumns:width > 720 && privateOrigin ? 2 : 1});
     assert.equal(await page.locator('.league-list li').count(), 8);
     assert.equal(await page.locator('.faq details').count(), 16);
     assert.equal(await page.locator('header a[href="#passe"], #fundadores').count(), 0);
@@ -211,19 +231,64 @@ try {
       await page.getByRole('link',{name:channel,exact:true}).click();
       assert.notEqual(await page.locator('#'+id).getAttribute('open'),null);
     }
-    if (privateOrigin && width === 390) {
-      const meter = page.getByRole('progressbar',{name:'Ocupação da temporada inaugural'});
-      await page.clock.install();
-      await page.clock.fastForward(60000);
-      assert.equal(await meter.getAttribute('aria-valuenow'),'18');
-      assert.equal(await page.locator('.season-notice').count(),0);
-    }
     await page.getByText('Preciso frequentar uma academia?',{exact:true}).click();
     assert.notEqual(await page.getByText('Preciso frequentar uma academia?',{exact:true}).locator('..').getAttribute('open'),null);
     assert.equal(await page.evaluate(() => Array.from(document.links).every(link => !link.hash || link.pathname !== location.pathname || link.hash === '#' || !!document.getElementById(link.hash.slice(1)))),true);
     assert.deepEqual(localErrors, []);
     console.log(width+'px: '+JSON.stringify(dimensions)+'; purchase controls, FAQ, navigation and trailer OK');
     await page.close();
+  }
+  if (privateOrigin) {
+    for (const reducedMotion of ['no-preference','reduce']) {
+      const demo = await browser.newPage({viewport:{width:390,height:844},reducedMotion});
+      const start = new Date('2026-01-01T12:00:00Z');
+      await demo.clock.install({time:start});
+      await demo.clock.pauseAt(new Date(start.getTime()+1000));
+      await demo.goto(privateOrigin, {waitUntil:'domcontentloaded'});
+      const meter = demo.getByRole('progressbar');
+      for (const count of [18,19,20,21]) {
+        if (count !== 18) await demo.clock.fastForward(5500);
+        assert.equal(await meter.getAttribute('aria-valuenow'),String(count));
+        assert.equal(await demo.locator('[data-season-available]').textContent(),String(50-count));
+        assert.equal(await demo.locator('[data-season-occupied]').textContent(),String(count));
+        const render = await demo.locator('.season-availability').evaluate(panel => {
+          const gauge = panel.querySelector('.season-ring-sweep');
+          const fill = panel.querySelector('.season-fill');
+          const number = panel.querySelector('[data-season-available]');
+          const indicator = panel.querySelector('.season-indicator');
+          return {offset:panel.style.getPropertyValue('--season-ring-offset'), fill:panel.style.getPropertyValue('--season-fill'),
+            ringDuration:getComputedStyle(gauge).transitionDuration, fillDuration:getComputedStyle(fill).transitionDuration,
+            actualOffset:getComputedStyle(gauge).strokeDashoffset, indicator:getComputedStyle(indicator).animationName,
+            numberAnimations:number.getAnimations().length};
+        });
+        assert.equal(Number(render.offset),100-count*2);
+        assert.equal(render.fill,count*2+'%');
+        if (reducedMotion === 'reduce') {
+          assert.equal(render.actualOffset,(100-count*2)+'px');
+          assert.equal(render.ringDuration,'0s');
+          assert.equal(render.fillDuration,'0s');
+          assert.equal(render.indicator,'none');
+          assert.equal(render.numberAnimations,0);
+        } else {
+          assert.equal(render.ringDuration,'0.55s');
+          assert.equal(render.fillDuration,'0.55s');
+          assert.equal(render.indicator,'season-pulse');
+          if (count !== 18) assert.equal(render.numberAnimations,1);
+        }
+      }
+      await demo.clock.fastForward(60000);
+      assert.equal(await meter.getAttribute('aria-valuenow'),'21');
+      assert.equal(await demo.locator('.season-notice').count(),0);
+      const invalid = await demo.evaluate(async () => {
+        const {createSeasonCounter} = await import('/season-counter.js');
+        const update = createSeasonCounter(document.querySelector('.season-availability'));
+        return [-1,51,1.5,'20'].map(update);
+      });
+      assert.deepEqual(invalid,[false,false,false,false]);
+      assert.equal(await meter.getAttribute('aria-valuenow'),'21');
+      console.log('Demo '+reducedMotion+': 32→29 available, synchronized gauges, no loop or buyer notices');
+      await demo.close();
+    }
   }
   const fallbackPage = await browser.newPage({viewport:{width:390,height:844}});
   let derivativeBlocked = false;

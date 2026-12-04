@@ -133,15 +133,17 @@ figcaption{padding:.65rem .9rem;color:#d8dfd2;font-size:.86rem}
 .commercial-section{width:min(1320px,calc(100% - 2.5rem));padding-block:clamp(1.65rem,3.5vw,3.5rem)}
 .commercial-section h2{font-size:clamp(2.5rem,4.5vw,4.4rem)}
 :where(.pass-section:has(.private-pass-art)>h2){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.investment-copy{text-align:center}
-.investment-copy h2{max-width:24ch;margin-inline:auto}
-.investment-copy>p:not(.eyebrow){max-width:54ch;margin:0 auto .7rem;color:var(--muted)}
+.investment-copy{text-align:center;padding-block:clamp(1.05rem,1.5vw,1.4rem)}
+.investment-copy h2{max-width:none;margin:0 auto .75rem}
+.investment-copy>p:not(.eyebrow){max-width:120ch;margin:0 auto .4rem;color:var(--muted);line-height:1.5}
+.investment-copy>.investment-highlight:last-child{margin-bottom:0}
 .investment-copy .investment-highlight strong{color:var(--gold)}
 .help-section{max-width:1200px}
 .pass-section h2,.help-section h2{max-width:none}
 .private-pass-art{width:100%;margin-bottom:1.1rem}
-.pass-purchase,.season-availability{width:min(100%,920px);margin:0 auto;text-align:center}
-.pass-purchase{padding:clamp(1.2rem,4vw,2.65rem);border:1px solid var(--gold);border-radius:8px;background:linear-gradient(165deg,var(--military),var(--black))}
+.pass-commercial{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1rem,3vw,2.75rem);align-items:stretch;padding:clamp(1rem,3vw,2.4rem);border:1px solid var(--gold);border-radius:8px;background:linear-gradient(155deg,var(--military),var(--black))}
+.pass-commercial:has(>.season-availability){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.pass-purchase{align-self:center}
 .pass-installment{margin:0;color:var(--light);font:800 clamp(2.85rem,5.5vw,4.5rem)/1 var(--heading)}
 .pass-installment-note{margin:.45rem 0 1.1rem;color:var(--muted);font-size:.85rem}
 .pass-total{margin:0 0 .45rem}
@@ -149,19 +151,35 @@ figcaption{padding:.65rem .9rem;color:#d8dfd2;font-size:.86rem}
 .pass-total span{margin-inline-start:.3rem}
 .pass-access{margin-bottom:.2rem;color:var(--white);font-size:1.06rem}
 .pass-terms{margin:0 auto 1.25rem;color:var(--muted)}
-.pass-purchase .channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;max-width:730px;margin-inline:auto}
-.pass-purchase .button{min-height:68px;padding:.65rem .7rem;font-size:clamp(.85rem,1.4vw,1rem);text-align:center}
+.pass-purchase .channels{display:grid;grid-template-columns:minmax(0,1fr);gap:.7rem}
+.pass-purchase .button{display:grid;grid-template-columns:1.5rem minmax(0,1fr) 1.5rem;gap:.55rem;min-height:72px;padding:.65rem clamp(.65rem,1.7vw,1.2rem);font-size:clamp(.85rem,1.4vw,1rem);text-align:center}
+.channel-icon{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.channel-arrow{font-size:1.2rem}
 .pass-purchase .button:not(.outline){color:var(--black)}
 .pass-purchase .outline{background:var(--black);border-color:var(--gold);color:var(--light)}
 .pass-purchase .outline:hover{background:var(--military)}
 .pass-purchase .subnote{margin:.85rem 0 0}
-.season-availability{margin-top:.85rem;padding:1.3rem clamp(1rem,3vw,2rem);border:1px solid var(--line);border-radius:8px;background:var(--military)}
+.season-availability{min-width:0;padding:clamp(1rem,2vw,1.5rem);border:1px solid var(--line);border-radius:8px;background:radial-gradient(ellipse at 50% 57%,var(--military),var(--black));text-align:center}
+.season-heading{display:flex;align-items:center;justify-content:center;gap:.55rem}
+.season-indicator{width:.48rem;height:.48rem;border-radius:50%;background:var(--gold);box-shadow:0 0 .65rem var(--gold);animation:season-pulse 3.8s ease-in-out infinite}
+@keyframes season-pulse{50%{opacity:.48}}
 .season-availability h3{margin:0;color:var(--light);font:800 clamp(2rem,4vw,3rem)/1 var(--heading)}
 .season-demo-label{margin:.4rem 0 0;color:var(--light);font-size:.82rem}
-.season-status{margin:.85rem 0 .45rem}
+.season-dial{position:relative;display:grid;place-items:center;width:min(100%,15rem);aspect-ratio:1;margin:.35rem auto}
+.season-ring,.season-status{grid-area:1 / 1}
+.season-ring{width:100%;height:auto;fill:none}
+.season-ring-guide{stroke:var(--line);stroke-width:1}
+.season-ring-track,.season-ring-active{stroke-dasharray:1.42 .58;stroke-width:9}
+.season-ring-track{stroke:var(--gold);opacity:.23}
+.season-ring-active{stroke:var(--gold)}
+.season-ring-sweep{stroke:white;stroke-width:14;stroke-dasharray:100 100;stroke-dashoffset:var(--season-ring-offset,100);transition:stroke-dashoffset 550ms ease}
+.season-status{display:grid;gap:.2rem;margin:0;text-transform:uppercase}
+.season-status strong{color:var(--light);font:800 clamp(3.4rem,5.5vw,4.8rem)/.95 var(--heading)}
+.season-status span{color:var(--muted);font-size:.72rem;font-weight:800;letter-spacing:.06em}
+.season-occupied{margin:0 0 .55rem;color:var(--muted)}
+.season-occupied strong{color:var(--light)}
 .season-meter{max-width:34rem;height:.65rem;margin:auto;overflow:hidden;border:1px solid var(--line);border-radius:999px;background:var(--black)}
-.season-fill{display:block;height:100%;width:var(--season-fill,0%);background:var(--gold);transition:width 360ms ease}
-.season-availability .subnote{margin:.45rem 0 0}
+.season-fill{display:block;height:100%;width:var(--season-fill,0%);background:var(--gold);transition:width 550ms ease}
 .season-notice{max-width:28rem;margin:1rem auto 0;padding:.75rem 1rem;border:1px solid var(--line);border-radius:8px;background:var(--military);font-size:.9rem}
 .season-notice strong{color:var(--light);text-transform:uppercase}
 .season-notice p{margin:.2rem 0 0}
@@ -176,12 +194,17 @@ figcaption{padding:.65rem .9rem;color:#d8dfd2;font-size:.86rem}
   .hero h1{max-width:15ch}
   .narrative,.story-grid{grid-template-columns:1fr;gap:1.15rem}
   .help-section .faq{grid-template-columns:minmax(0,1fr)}
-  .pass-purchase .channels{grid-template-columns:minmax(0,1fr)}
   .narrative h2{margin-bottom:0}
   #ligas .section-copy{grid-row:1}
   .league-list{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-@media(prefers-reduced-motion:reduce){.season-fill{transition:none}}
+@media(max-width:720px){
+  .pass-commercial:has(>.season-availability){grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  .season-indicator{animation:none}
+  .season-fill,.season-ring-sweep{transition:none}
+}
 @media(max-width:480px){
   .commercial-section{width:calc(100% - 1.5rem)}
   .hero h1{font-size:clamp(2.9rem,9.6vw,4rem)}
