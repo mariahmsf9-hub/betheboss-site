@@ -4,6 +4,8 @@
 
 O pacote comercial foi implantado somente em homologação. O controle de acesso, o checkout de teste e a oferta permanecem desativados por padrão. A migração é aditiva e mantém a versão 34.6 e o ambiente de produção. A proposta de venda é **R$ 49,90 por 365 dias**, com pagamento único, sem renovação automática e download gratuito. A equivalência de R$ 4,16 por mês ou R$ 0,14 por dia descreve o custo médio do período. O parcelamento e o custo final dependem do checkout.
 
+Os dois arquivos SQL locais foram aplicados como uma única transação pelo MCP de homologação, registrada como `20261204101113_l03_commercial_passes_access_and_releases`. Em homologação, confira esse registro e o catálogo antes de qualquer novo deploy. Reexecutar os arquivos locais após essa aplicação tentaria recriar os objetos. Para um banco vazio autorizado, aplique primeiro a base da L02 e depois os arquivos L03 na ordem registrada no checkpoint.
+
 ### Operação Fundadores
 
 1. Confirme a lista individual de até 50 pessoas e o e-mail correspondente à conta verificada.
