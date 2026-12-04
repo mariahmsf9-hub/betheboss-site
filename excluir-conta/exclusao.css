@@ -1,0 +1,9 @@
+﻿
+.erasure{max-width:740px}
+.erasure-panel{margin-top:1.4rem;padding:clamp(1.2rem,5vw,2.7rem);border:1px solid var(--gold);border-radius:8px;background:var(--military)}
+.erasure-panel h1{font-size:clamp(2.7rem,8vw,5rem);max-width:none}
+.erasure form:not([hidden]){display:grid;gap:1rem;margin-block:1.4rem}
+.erasure label{display:grid;gap:.35rem}
+.erasure label.confirmation{display:flex;align-items:flex-start;gap:.6rem}
+.erasure input:not([type=checkbox]){min-width:0;width:100%;min-height:44px;padding:.55rem;border:1px solid var(--gold);border-radius:4px;background:var(--black);color:var(--white);font:inherit}
+.erasure #erasure-status{overflow-wrap:anywhere;margin-bottom:1rem}
