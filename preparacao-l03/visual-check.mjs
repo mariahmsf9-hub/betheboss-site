@@ -51,7 +51,15 @@ try {
     await page.locator('.hero-operator').evaluate(image => image.decode());
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, 'horizontal overflow at '+width);
-    if ([390, 1440].includes(width)) await page.screenshot({path:resolve(outputDir, 'BETHEBOSS-'+width+'.png')});
+    if ([390, 1440].includes(width)) {
+      await page.screenshot({path:resolve(outputDir, 'BETHEBOSS-'+width+'.png')});
+      await page.evaluate(async () => {
+        const images = Array.from(document.images);
+        images.forEach(image => { image.loading = 'eager'; });
+        await Promise.all(images.map(image => image.decode()));
+      });
+      await page.screenshot({path:resolve(outputDir, 'BETHEBOSS-'+width+'-pagina-completa.png'),fullPage:true});
+    }
     await page.locator('#trailer').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => window.trailerCalls?.includes('play'));
     await page.getByRole('button',{name:'Ativar áudio'}).click();
