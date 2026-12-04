@@ -19,10 +19,14 @@ export function createOrdersPreview(fetcher = fetch) {
     const url = new URL(request.url);
     const create = url.pathname === '/api/l03/checkout/orders';
     const status = url.pathname === '/api/l03/checkout/status';
-    if (!create && !status) return reply(404, {status: 'not_found'});
+    const config = url.pathname === '/api/l03/checkout/preview-config';
+    if (!create && !status && !config) return reply(404, {status: 'not_found'});
     if (env.BTB_CHECKOUT_PREVIEW !== 'true' || url.protocol !== 'https:' ||
         url.origin === PUBLIC_SITE || url.origin !== env.BTB_CHECKOUT_PREVIEW_ORIGIN ||
-        !env.SUPABASE_PUBLISHABLE_KEY) return reply(404, {status: 'not_found'});
+        !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(env.SUPABASE_PUBLISHABLE_KEY ?? '')) return reply(404, {status: 'not_found'});
+    if (config && request.method === 'GET') {
+      return reply(200, {project: HOMOLOG, publishableKey: env.SUPABASE_PUBLISHABLE_KEY});
+    }
     if (request.method !== 'POST') return reply(405, {status: 'method_not_allowed'});
     if (request.headers.get('origin') !== url.origin) return reply(403, {status: 'invalid_origin'});
     const authorization = request.headers.get('authorization');

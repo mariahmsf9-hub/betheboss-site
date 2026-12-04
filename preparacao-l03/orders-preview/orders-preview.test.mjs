@@ -4,7 +4,7 @@ import {createOrdersPreview} from './orders-preview.mjs';
 
 const preview = 'https://beta-checkout.example.test';
 const key = 'a12a1111-2222-4333-8444-555555555555';
-const env = {BTB_CHECKOUT_PREVIEW: 'true', BTB_CHECKOUT_PREVIEW_ORIGIN: preview, SUPABASE_PUBLISHABLE_KEY: 'test-public'};
+const env = {BTB_CHECKOUT_PREVIEW: 'true', BTB_CHECKOUT_PREVIEW_ORIGIN: preview, SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test'};
 const checkout = 'https://www.mercadopago.com.br/checkout/v1/redirect?order_id=ORDTST01KS5AJ6HTK2HRQ3XJ3C2JCKP9';
 
 function request(path, {base = preview, origin = base, authorization = 'Bearer fake.test.jwt', idempotency = key} = {}) {
@@ -45,4 +45,14 @@ test('return flow reads only Supabase account status, regardless of forged query
   });
   const response = await handler(request('status?payment=approved&grant=true'), env);
   assert.deepEqual(await response.json(), {payment: 'pending', pass: 'active', expiresAt: null});
+});
+
+test('preview configuration exposes only the publishable sandbox key', async () => {
+  const handler = createOrdersPreview(async () => assert.fail('unexpected upstream call'));
+  const req = new Request(preview + '/api/l03/checkout/preview-config');
+  const result = await handler(req, {...env, SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test'});
+  assert.deepEqual(await result.json(), {
+    project:'https://hmpahntzlqtegfhqmgbq.supabase.co', publishableKey:'sb_publishable_test',
+  });
+  assert.equal((await handler(req, {...env, SUPABASE_PUBLISHABLE_KEY: 'sb_secret_test'})).status, 404);
 });
