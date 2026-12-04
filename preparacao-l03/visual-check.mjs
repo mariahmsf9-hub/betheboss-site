@@ -97,41 +97,63 @@ try {
     assert.doesNotMatch(await page.locator('.hero-copy').textContent(),/49,90/);
     assert.equal(await page.locator('#investimento + #passe + #suporte').count(),1);
     assert.equal(await page.locator('#valor, .value-comparison, .annual-reason, .private-offer-art').count(),0);
-    assert.equal(await page.locator('#passe .benefits').count(),0);
-    assert.match(await page.locator('#passe .offer').textContent(),/Compras ainda indisponíveis/);
-    const prices = await page.locator('.pass-daily strong, .pass-monthly strong, .pass-total strong').evaluateAll(elements =>
-      elements.map(element => ({text:element.textContent, size:parseFloat(getComputedStyle(element).fontSize)})));
-    assert.deepEqual(prices.map(price => price.text),['R$ 0,14','R$ 4,16','R$ 49,90']);
-    assert.ok(prices[0].size > prices[1].size && prices[1].size > prices[2].size);
-    if (width >= 1440) {
-      for (const [index,[min,max]] of [[56,72],[40,48],[24,30]].entries()) assert.ok(prices[index].size >= min && prices[index].size <= max);
-    }
+    assert.equal(await page.locator('#investimento > .section-copy, #passe .offer, #passe .benefits, #condicoes-parcelamento').count(),0);
+    assert.equal(await page.locator('#investimento h2').evaluate(heading => getComputedStyle(heading).clipPath),'inset(50%)');
+    assert.match(await page.locator('#investimento img').getAttribute('alt'),/365 dias.*R\$ 0,14.*R\$ 4,16.*equivalências/);
+    const purchase = page.locator('.pass-purchase');
+    assert.match(await purchase.textContent(),/R\$ 49,90.*valor total anual/s);
+    assert.match(await purchase.textContent(),/365 dias.*Pagamento único.*sem renovação automática/s);
+    assert.match(await purchase.textContent(),/Compras ainda indisponíveis/);
+    assert.doesNotMatch(await purchase.textContent(),/0,14|4,16|12x/);
+    assert.equal(await purchase.locator('.channels').evaluate(channels => getComputedStyle(channels).justifyContent),'center');
     assert.equal(await page.locator('.private-pass-art').count(),privateOrigin ? 1 : 0);
     if (privateOrigin) {
       assert.equal(await page.locator('figcaption').filter({hasText:'PARCELAMENTO NÃO VALIDADO'}).count(),1);
-      assert.equal(await page.locator('#passe .private-pass-art + .offer').count(),1);
+      assert.equal(await page.locator('#passe .private-pass-art + .pass-purchase').count(),1);
     }
-    const sections = [['investimento','#investimento img','#investimento .section-copy'],
-      ['faq','#suporte img','#suporte .faq']];
-    if (privateOrigin) sections.push(['passe','#passe img','#passe .offer']);
+    const sections = [['investimento','#investimento','',1100,1250],
+      ['faq','#suporte','#suporte .faq',1000,1200]];
+    if (privateOrigin) sections.push(['passe','#passe','#passe .pass-purchase',1200,1400]);
     const dimensions = {};
-    for (const [name,imageSelector,textSelector] of sections) {
-      const image = await page.locator(imageSelector).boundingBox();
-      const text = await page.locator(textSelector).boundingBox();
-      const sectionId = name === 'faq' ? 'suporte' : name;
-      const section = await page.locator('#'+sectionId).boundingBox();
-      const fullWidth = width <= 780 || name === 'passe';
-      const share = fullWidth ? 1 : name === 'investimento' ? .65 : .45;
-      const measuredShare = fullWidth ? image.width / section.width : image.width / (image.width + text.width);
-      assert.ok(Math.abs(measuredShare - share) < .015,name+' width at '+width);
-      if (fullWidth) assert.ok(image.y + image.height <= text.y + 1,name+' image order at '+width);
-      if (width >= 1440 && name === 'passe') assert.ok(image.width >= 1200 && image.width <= 1400);
+    for (const [name,sectionSelector,textSelector,min,max] of sections) {
+      const image = await page.locator(sectionSelector+' img').boundingBox();
+      assert.ok(Math.abs(image.x + image.width / 2 - width / 2) <= 1,name+' centered at '+width);
+      if (textSelector) {
+        const text = await page.locator(textSelector).boundingBox();
+        assert.ok(image.y + image.height <= text.y + 1,name+' image order at '+width);
+      }
+      if (width >= 1440) assert.ok(image.width >= min && image.width <= max,name+' desktop width');
+      if (width <= 780) assert.ok(image.width >= width * .9,name+' mobile width');
+      if (width >= 1440 && name === 'faq') assert.ok(image.height >= 330 && image.height <= 400);
       dimensions[name] = [Math.round(image.width),Math.round(image.height)];
     }
     const clipping = await page.locator('.commercial-section :is(h2,p,.channels,.faq)').evaluateAll(elements =>
-      elements.filter(element => element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 1).map(element => element.textContent.trim()));
+      elements.filter(element => getComputedStyle(element).clipPath === 'none' &&
+        element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 1).map(element => element.textContent.trim()));
     assert.deepEqual(clipping, []);
-    measurements.push({viewport:width, art:dimensions, prices:prices.map(price => price.size)});
+    const left = page.locator('.faq-column').first();
+    const right = page.locator('.faq-column').last();
+    assert.equal(await left.locator('details').count(),8);
+    assert.equal(await right.locator('details').count(),8);
+    assert.equal(await left.locator('summary').last().textContent(),'O aplicativo receberá atualizações?');
+    assert.equal(await right.locator('summary').first().textContent(),'Quanto custa o passe anual?');
+    assert.match(await page.locator('.faq-support a').getAttribute('href'),/^mailto:/);
+    const leftBounds = await left.boundingBox();
+    const rightBounds = await right.boundingBox();
+    if (width > 780) {
+      assert.equal(leftBounds.y,rightBounds.y);
+      assert.ok(Math.abs(leftBounds.height - rightBounds.height) <= 24);
+      const summary = left.locator('summary').first();
+      await summary.focus();
+      await summary.press('Enter');
+      assert.equal(await left.locator('details[open]').count(),1);
+      assert.equal((await right.boundingBox()).height,rightBounds.height);
+      await summary.press('Enter');
+      assert.equal(await left.locator('details[open]').count(),0);
+    } else {
+      assert.ok(leftBounds.y + leftBounds.height < rightBounds.y);
+    }
+    measurements.push({viewport:width, art:dimensions, faqColumns:width > 780 ? 2 : 1});
     assert.equal(await page.locator('.league-list li').count(), 8);
     assert.equal(await page.locator('.faq details').count(), 16);
     assert.equal(await page.locator('header a[href="#passe"], #fundadores').count(), 0);
@@ -160,10 +182,9 @@ try {
     }
     await page.getByText('Preciso frequentar uma academia?',{exact:true}).click();
     assert.notEqual(await page.getByText('Preciso frequentar uma academia?',{exact:true}).locator('..').getAttribute('open'),null);
-    assert.equal(await page.locator('#condicoes-parcelamento').isHidden(),true);
     assert.equal(await page.evaluate(() => Array.from(document.links).every(link => !link.hash || link.pathname !== location.pathname || link.hash === '#' || !!document.getElementById(link.hash.slice(1)))),true);
     assert.deepEqual(localErrors, []);
-    console.log(width+'px: '+JSON.stringify(dimensions)+'; prices '+prices.map(price => price.size).join('/')+'px; navigation, FAQ, trailer and channels OK');
+    console.log(width+'px: '+JSON.stringify(dimensions)+'; purchase controls, FAQ, navigation and trailer OK');
     await page.close();
   }
   const fallbackPage = await browser.newPage({viewport:{width:390,height:844}});

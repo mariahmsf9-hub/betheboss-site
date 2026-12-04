@@ -42,7 +42,7 @@ h3{line-height:1.15}
 .section{padding-block:clamp(3.7rem,7vw,7rem);scroll-margin-top:1rem}
 .steel{background:var(--military);border-block:1px solid var(--line)}
 .trailer-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(2rem,7vw,6.6rem)}
-.section-copy>p:not(.eyebrow),.help-visual>p{color:#c3cec0;max-width:43ch}
+.section-copy>p:not(.eyebrow){color:#c3cec0;max-width:43ch}
 .text-link{color:var(--light);text-underline-offset:4px}
 .trailer{position:relative;max-width:390px;width:100%;justify-self:center}
 .video{aspect-ratio:4 / 5;background:#000;overflow:hidden;border:1px solid #6b603f;border-radius:9px}
@@ -63,7 +63,6 @@ figcaption{padding:.65rem .9rem;color:#d8dfd2;font-size:.86rem}
 .toggle button,.rank-control button{min-height:44px;color:var(--white);border:1px solid #576951;border-radius:4px;background:#101b13;padding:.45rem .78rem;line-height:1.15}
 .toggle button[aria-pressed=true],.rank-control button[aria-pressed=true]{background:var(--gold);color:var(--black);border-color:var(--gold)}
 .rank-info p:not(.eyebrow){color:var(--muted)}
-.faq{border-top:1px solid var(--line)}
 .faq details{border-bottom:1px solid var(--line);padding:.88rem 0}
 .faq summary{padding:.4rem 0;cursor:pointer;font-weight:700}
 .faq p{margin:.35rem 0;color:var(--muted)}
@@ -133,31 +132,27 @@ figcaption{padding:.65rem .9rem;color:#d8dfd2;font-size:.86rem}
 .hero-equivalence-note{margin-top:.22rem}
 .commercial-section{width:min(1320px,calc(100% - 2.5rem));padding-block:clamp(1.65rem,3.5vw,3.5rem)}
 .commercial-section h2{font-size:clamp(2.5rem,4.5vw,4.4rem)}
-.investment-layout,.help-layout,.pass-section .offer{display:grid;gap:clamp(1rem,2.8vw,2.5rem)}
-.investment-layout{grid-template-columns:minmax(0,65fr) minmax(0,35fr);align-items:center}
-#investimento .daily-highlight{color:var(--light);font:800 clamp(1.7rem,3.4vw,2.65rem)/1.1 var(--heading);margin-bottom:.5rem}
-#investimento .section-copy .subnote{color:var(--muted);margin-top:0}
+:where(.visually-hidden,.pass-section:has(.private-pass-art)>h2){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#investimento,.help-section{max-width:1200px}
 .pass-section h2,.help-section h2{max-width:none}
-.private-pass-art{width:100%;margin-bottom:1rem}
-.pass-section .offer{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;padding:clamp(1rem,2.2vw,1.8rem);border:1px solid var(--gold);border-radius:8px;background:var(--military)}
-.pass-equivalents{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem clamp(1rem,2vw,1.8rem);text-transform:uppercase}
-.pass-equivalents p{margin:0;color:var(--light);font:800 clamp(1.05rem,1.6vw,1.5rem)/1 var(--heading)}
-.pass-daily strong,.installment-price{font:800 clamp(2.85rem,5vw,4.5rem)/1 var(--heading)}
-.pass-monthly strong{font-size:clamp(2rem,3.33vw,3rem)}
-.pass-section .subnote{margin-top:.5rem}
-.pass-total{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .55rem;margin:.95rem 0 .3rem}
-.pass-total strong{color:var(--white);font:800 clamp(1.4rem,2vw,1.875rem)/1 var(--heading)}
-.pass-terms,.pass-access>p{margin-bottom:.65rem;color:#c3cec0}
-.pass-terms{margin-bottom:0}
-.installment-price{color:var(--light);margin:.85rem 0 0}
-.help-layout{grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-items:start}
-.help-visual>p{margin:.75rem 0 0}
+.private-pass-art{width:100%;margin-bottom:1.1rem}
+.pass-purchase,.help-section{text-align:center}
+.pass-total{margin:0 0 .3rem}
+.pass-total strong{color:var(--light);font:800 clamp(1.5rem,2.2vw,1.875rem)/1 var(--heading)}
+.pass-total span{margin-inline-start:.3rem}
+.pass-terms{margin-bottom:.85rem;color:#c3cec0}
+.pass-purchase .channels{justify-content:center}
+.pass-purchase .subnote{margin-top:.55rem}
+.help-section .faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(1.2rem,3vw,2.5rem);margin-top:clamp(1.2rem,3vw,2.25rem);text-align:start}
+.faq-column h3{margin:0 0 .45rem;color:var(--light);font:800 1.5rem/1.1 var(--heading)}
+.faq-column details:first-of-type{border-top:1px solid var(--line)}
+.faq-support{margin:1.4rem 0 0;color:#c3cec0}
 @media(max-width:780px){
   .hero-grid{padding-bottom:1rem}
   .hero-visual{max-width:470px;justify-self:center}
   .hero h1{max-width:15ch}
   .narrative,.story-grid{grid-template-columns:1fr;gap:1.15rem}
-  .investment-layout,.help-layout,.pass-section .offer{grid-template-columns:minmax(0,1fr)}
+  .help-section .faq{grid-template-columns:minmax(0,1fr)}
   .narrative h2{margin-bottom:0}
   #ligas .section-copy{grid-row:1}
   .league-list{grid-template-columns:repeat(4,minmax(0,1fr))}
