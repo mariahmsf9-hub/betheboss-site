@@ -1,573 +1,1710 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BETHEBOSS | Treinamento, Disciplina e Evolução</title>
-  <meta name="description" content="BETHEBOSS é um app de treinamento, disciplina e evolução pessoal com temática militar. Cumpra missões, suba de patente e torne-se sua melhor versão." />
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: Arial, Helvetica, sans-serif;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0C120E">
+<meta name="description" content="Transforme seu treinamento em uma jornada de evolução. Cumpra missões, conquiste patentes e participe das ligas do BETHEBOSS.">
+<title>BETHEBOSS | Sua Nova Fase Começa Aqui</title>
+<link rel="icon" href="logo.webp.png">
+
+<style>
+
+:root {
+    --bg: #0C120E;
+    --dark: #080D0A;
+    --surface: #172219;
+    --gold: #CCA65B;
+    --light-gold: #F2D38A;
+    --text: #F1F3ED;
+    --muted: #A3AFA5;
+    --border: #665C3D;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.65;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+.container {
+    width: 92%;
+    max-width: 1240px;
+    margin: auto;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(8,13,10,.97);
+    border-bottom: 1px solid #CCA65B40;
+}
+
+.header-content {
+    min-height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.header-logo {
+    width: 132px;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+nav a {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--muted);
+}
+
+nav a:hover {
+    color: var(--gold);
+}
+
+.gold-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg,#F2D38A,#CCA65B,#A87B32);
+    color: #080D0A;
+    font-size: 15px;
+    font-weight: 900;
+    padding: 16px 27px;
+    border: 0;
+    border-radius: 6px;
+    transition: .25s;
+}
+
+.gold-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 25px #CCA65B40;
+}
+
+.outline-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    background: transparent;
+    border-radius: 6px;
+    padding: 15px 24px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: .25s;
+}
+
+.outline-button:hover {
+    background: #CCA65B15;
+}
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    padding: 60px 0;
+    background:
+        radial-gradient(ellipse at 70% 40%,#76603135,transparent 55%),
+        linear-gradient(145deg,#172219,#080D0A);
+    border-bottom: 1px solid var(--border);
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 55px;
+    align-items: center;
+}
+
+.hero-logo {
+    width: 340px;
+    margin-bottom: 25px;
+    filter: drop-shadow(0 8px 20px #0008);
+}
+
+.eyebrow {
+    display: block;
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+}
+
+h1 {
+    font-size: clamp(40px,5vw,72px);
+    line-height: 1.03;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+}
+
+.gold {
+    color: var(--gold);
+}
+
+.hero-description {
+    max-width: 610px;
+    color: var(--muted);
+    font-size: 18px;
+    margin: 25px 0;
+}
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.hero-note {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 18px;
+}
+
+.hero-art {
+    max-width: 420px;
+    width: 100%;
+    margin: auto;
+    border-radius: 18px;
+    border: 1px solid #CCA65B65;
+    box-shadow: 0 15px 60px #0009;
+}
+
+.stats-bar {
+    background: #080D0A;
+    border-bottom: 1px solid #CCA65B30;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    text-align: center;
+}
+
+.stat {
+    padding: 26px 12px;
+    border-right: 1px solid #CCA65B25;
+}
+
+.stat:last-child {
+    border-right: none;
+}
+
+.stat strong {
+    display: block;
+    color: var(--gold);
+    font-size: 29px;
+    line-height: 1.2;
+}
+
+.stat span {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+section {
+    padding: 85px 0;
+}
+
+.section-heading {
+    max-width: 800px;
+    margin: 0 auto 40px;
+    text-align: center;
+}
+
+.section-heading h2 {
+    font-size: clamp(29px,4vw,48px);
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 900;
+}
+
+.section-heading p {
+    margin-top: 16px;
+    color: var(--muted);
+}
+
+.trailer-section {
+    background:
+      radial-gradient(ellipse at center,#CCA65B12,transparent 65%),
+      #080D0A;
+}
+
+.trailer-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 65px;
+    align-items: center;
+    max-width: 1040px;
+    margin: auto;
+}
+
+.trailer-copy h2 {
+    color: var(--gold);
+    font-size: clamp(32px,5vw,55px);
+    line-height: 1.1;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+}
+
+.trailer-copy p {
+    color: var(--muted);
+    font-size: 17px;
+    margin-bottom: 24px;
+}
+
+.video-frame {
+    width: 100%;
+    aspect-ratio: 9/16;
+    background: #000;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--gold);
+    box-shadow: 0 0 35px #CCA65B20;
+}
+
+.video-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.art-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 18px;
+}
+
+.art-card {
+    background: var(--surface);
+    border: 1px solid #CCA65B35;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: .3s;
+}
+
+.art-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--gold);
+    box-shadow: 0 10px 30px #0007;
+}
+
+.art-card img {
+    width: 100%;
+    aspect-ratio: 9/16;
+    object-fit: contain;
+    background: #080D0A;
+    cursor: zoom-in;
+}
+
+.art-caption {
+    padding: 18px 12px;
+    text-align: center;
+    color: var(--gold);
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.evolution {
+    background:
+        radial-gradient(ellipse at 50% 45%,#CCA65B16,transparent 65%),
+        #080D0A;
+    border-top: 1px solid #CCA65B30;
+    border-bottom: 1px solid #CCA65B30;
+}
+
+.character-controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 35px;
+}
+
+.character-button {
+    padding: 13px 25px;
+    border: 1px solid #665C3D;
+    color: var(--muted);
+    background: var(--surface);
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.character-button.active {
+    color: #080D0A;
+    background: var(--gold);
+    border-color: var(--gold);
+}
+
+.character-layout {
+    display: grid;
+    grid-template-columns: minmax(0,430px) 1fr;
+    gap: 55px;
+    align-items: center;
+    max-width: 1050px;
+    margin: auto;
+}
+
+.character-image {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: contain;
+    background: #101810;
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    box-shadow: 0 0 40px #CCA65B18;
+}
+
+.rank-number {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+}
+
+.rank-title {
+    color: var(--gold);
+    font-size: clamp(38px,6vw,65px);
+    line-height: 1;
+    font-weight: 900;
+    text-transform: uppercase;
+    margin-bottom: 25px;
+}
+
+.rank-description {
+    color: var(--muted);
+    font-size: 17px;
+}
+
+.rank-navigation {
+    display: flex;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.arrow-button {
+    min-width: 56px;
+    height: 50px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    background: var(--surface);
+    font-size: 24px;
+    border-radius: 5px;
+}
+
+.arrow-button:hover {
+    background: var(--gold);
+    color: var(--bg);
+}
+
+.arrow-button:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.rank-progress {
+    display: grid;
+    grid-template-columns: repeat(9,1fr);
+    gap: 5px;
+    margin-bottom: 22px;
+}
+
+.progress-segment {
+    height: 7px;
+    background: #344338;
+    border-radius: 2px;
+}
+
+.progress-segment.active {
+    background: var(--gold);
+}
+
+.rank-list {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 8px;
+}
+
+.rank-button {
+    padding: 11px 5px;
+    background: #172219;
+    border: 1px solid #665C3D60;
+    color: var(--muted);
+    font-size: 12px;
+    border-radius: 5px;
+}
+
+.rank-button.active {
+    color: var(--gold);
+    border-color: var(--gold);
+    background: #CCA65B15;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 20px;
+}
+
+.feature-card {
+    background: linear-gradient(145deg,#1C2A20,#111A13);
+    padding: 30px 26px;
+    border: 1px solid #CCA65B30;
+    border-radius: 10px;
+}
+
+.feature-number {
+    color: var(--gold);
+    font-size: 35px;
+    font-weight: 900;
+    margin-bottom: 14px;
+}
+
+.feature-card h3 {
+    color: var(--gold);
+    font-size: 19px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+}
+
+.feature-card p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.how-section {
+    background: #080D0A;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 18px;
+}
+
+.step {
+    padding: 25px;
+    border-top: 2px solid var(--gold);
+    background: var(--surface);
+}
+
+.step span {
+    display: block;
+    color: var(--gold);
+    font-size: 34px;
+    font-weight: 900;
+    margin-bottom: 14px;
+}
+
+.step h3 {
+    margin-bottom: 10px;
+}
+
+.step p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.manifesto {
+    padding: 95px 20px;
+    background:
+        linear-gradient(135deg,#253321,#080D0A);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+}
+
+.manifesto blockquote {
+    color: var(--gold);
+    max-width: 950px;
+    margin: auto;
+    font-size: clamp(29px,5vw,55px);
+    line-height: 1.18;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.manifesto p {
+    color: var(--muted);
+    margin-top: 25px;
+    font-size: 17px;
+}
+
+.faq {
+    max-width: 850px;
+    margin: auto;
+}
+
+details {
+    border: 1px solid #CCA65B30;
+    background: var(--surface);
+    border-radius: 7px;
+    margin-bottom: 12px;
+}
+
+summary {
+    cursor: pointer;
+    color: var(--text);
+    padding: 20px;
+    font-weight: bold;
+}
+
+details[open] summary {
+    color: var(--gold);
+}
+
+details p {
+    color: var(--muted);
+    padding: 0 20px 20px;
+}
+
+.final-cta {
+    text-align: center;
+    background:
+        radial-gradient(ellipse at center,#CCA65B20,transparent 65%),
+        #080D0A;
+    border-top: 1px solid #CCA65B35;
+}
+
+.final-logo {
+    width: 240px;
+    margin: 0 auto 30px;
+}
+
+.final-cta h2 {
+    font-size: clamp(32px,6vw,60px);
+    color: var(--gold);
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+.final-cta p {
+    color: var(--muted);
+    margin: 22px auto;
+    max-width: 650px;
+}
+
+.launch-status {
+    display: inline-block;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    background: #CCA65B10;
+    padding: 17px 28px;
+    font-size: 15px;
+    font-weight: 900;
+    border-radius: 5px;
+}
+
+footer {
+    padding: 45px 0;
+    background: #060A07;
+    border-top: 1px solid #CCA65B30;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+}
+
+.footer-logo {
+    width: 155px;
+    margin-bottom: 15px;
+}
+
+footer p,
+footer a,
+footer span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+footer a:hover {
+    color: var(--gold);
+}
+
+.copyright {
+    border-top: 1px solid #CCA65B20;
+    margin-top: 30px;
+    padding-top: 25px;
+    text-align: center;
+}
+
+dialog {
+    border: none;
+    background: transparent;
+    margin: auto;
+    width: min(92vw,700px);
+    max-height: 95vh;
+    overflow: visible;
+}
+
+dialog::backdrop {
+    background: #000e;
+}
+
+dialog img {
+    max-height: 85vh;
+    margin: auto;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.close-image {
+    display: block;
+    margin: 0 0 12px auto;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--gold);
+    border-radius: 5px;
+    padding: 8px 16px;
+}
+
+.reveal {
+    animation: appear .7s ease-out both;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media(max-width:900px) {
+
+    .hero-grid,
+    .trailer-layout,
+    .character-layout {
+        grid-template-columns: 1fr;
+        gap: 30px;
     }
 
-    body {
-      background: linear-gradient(180deg, #07110b 0%, #0b1610 100%);
-      color: #f5f5f5;
-      line-height: 1.6;
+    .hero-grid {
+        text-align: center;
     }
 
-    a {
-      text-decoration: none;
-      color: inherit;
+    .hero-logo,
+    .hero-description {
+        margin-left: auto;
+        margin-right: auto;
     }
 
-    .container {
-      width: 90%;
-      max-width: 1200px;
-      margin: 0 auto;
+    .button-row {
+        justify-content: center;
     }
 
-    header {
-      border-bottom: 1px solid rgba(204, 166, 91, 0.25);
-      background: rgba(5, 10, 7, 0.95);
-      position: sticky;
-      top: 0;
-      z-index: 1000;
+    .hero-art {
+        max-width: 330px;
     }
 
-    .header-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 18px 0;
-      gap: 20px;
+    .video-frame {
+        max-width: 320px;
+        margin: auto;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .trailer-copy {
+        text-align: center;
     }
 
-    .brand img {
-      width: 56px;
-      height: 56px;
-      object-fit: contain;
+    .character-image {
+        max-width: 390px;
+        margin: auto;
     }
 
-    .brand-text {
-      display: flex;
-      flex-direction: column;
+    .character-layout {
+        max-width: 600px;
     }
 
-    .brand-text strong {
-      color: #d4af60;
-      font-size: 1.2rem;
-      letter-spacing: 2px;
+    .rank-info {
+        text-align: center;
     }
 
-    .brand-text span {
-      color: #cfcfcf;
-      font-size: 0.85rem;
+    .rank-navigation {
+        justify-content: center;
+    }
+
+    .features-grid,
+    .art-grid,
+    .steps {
+        grid-template-columns: repeat(2,1fr);
     }
 
     nav {
-      display: flex;
-      gap: 24px;
-      flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
     }
 
-    nav a {
-      color: #d9d9d9;
-      font-weight: 600;
-      transition: 0.3s;
+    .header-content {
+        padding: 12px 0;
+        flex-direction: column;
+        gap: 12px;
     }
+}
 
-    nav a:hover {
-      color: #d4af60;
+@media(max-width:550px) {
+
+    section {
+        padding: 55px 0;
     }
 
     .hero {
-      padding: 80px 0 70px;
-      background:
-        radial-gradient(circle at top, rgba(212, 175, 96, 0.14), transparent 35%),
-        linear-gradient(180deg, rgba(10, 20, 13, 0.95), rgba(7, 12, 9, 1));
-    }
-
-    .hero-content {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 40px;
-      align-items: center;
+        padding: 40px 0;
     }
 
     .hero-logo {
-      max-width: 430px;
-      width: 100%;
-      margin-bottom: 24px;
-      filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5));
+        width: 260px;
     }
 
-    .tag {
-      display: inline-block;
-      padding: 8px 14px;
-      border: 1px solid rgba(212, 175, 96, 0.4);
-      color: #d4af60;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      letter-spacing: 1px;
-      margin-bottom: 20px;
+    .hero-description {
+        font-size: 16px;
     }
 
-    h1 {
-      font-size: 3.2rem;
-      line-height: 1.1;
-      color: #d4af60;
-      margin-bottom: 20px;
-      text-transform: uppercase;
+    .stats-grid {
+        grid-template-columns: repeat(2,1fr);
     }
 
-    .hero p {
-      font-size: 1.12rem;
-      color: #d4d4d4;
-      max-width: 650px;
-      margin-bottom: 28px;
+    .stat {
+        border-bottom: 1px solid #CCA65B20;
     }
 
-    .hero-buttons {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
+    .stat strong {
+        font-size: 23px;
     }
 
-    .btn-primary,
-    .btn-secondary {
-      padding: 16px 26px;
-      border-radius: 10px;
-      font-weight: bold;
-      display: inline-block;
-      transition: 0.3s;
-    }
-
-    .btn-primary {
-      background: #d4af60;
-      color: #0a120d;
-    }
-
-    .btn-primary:hover {
-      background: #e3be6f;
-      transform: translateY(-2px);
-    }
-
-    .btn-secondary {
-      border: 1px solid rgba(212, 175, 96, 0.45);
-      color: #f0f0f0;
-    }
-
-    .btn-secondary:hover {
-      border-color: #d4af60;
-      color: #d4af60;
-      transform: translateY(-2px);
-    }
-
-    .hero-note {
-      color: #b5b5b5;
-      font-size: 0.95rem;
-    }
-
-    .hero-card {
-      background: linear-gradient(180deg, rgba(18, 31, 23, 0.95), rgba(10, 17, 13, 0.95));
-      border: 1px solid rgba(212, 175, 96, 0.2);
-      border-radius: 18px;
-      padding: 30px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
-    }
-
-    .hero-card h3 {
-      color: #d4af60;
-      margin-bottom: 16px;
-      font-size: 1.4rem;
-      text-transform: uppercase;
-    }
-
-    .hero-card ul {
-      list-style: none;
-      display: grid;
-      gap: 12px;
-    }
-
-    .hero-card li {
-      background: rgba(255,255,255,0.03);
-      padding: 12px 14px;
-      border-radius: 10px;
-      color: #e9e9e9;
-      border-left: 3px solid #d4af60;
-    }
-
-    section {
-      padding: 80px 0;
-    }
-
-    .section-title {
-      font-size: 2.2rem;
-      color: #d4af60;
-      margin-bottom: 14px;
-      text-transform: uppercase;
-    }
-
-    .section-subtitle {
-      color: #cfcfcf;
-      max-width: 800px;
-      margin-bottom: 36px;
-      font-size: 1.05rem;
-    }
-
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
-    }
-
-    .feature-card {
-      background: rgba(19, 33, 24, 0.95);
-      border: 1px solid rgba(212, 175, 96, 0.15);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.22);
-    }
-
-    .feature-card h3 {
-      color: #d4af60;
-      margin-bottom: 12px;
-      font-size: 1.2rem;
-    }
-
-    .feature-card p {
-      color: #d9d9d9;
-      font-size: 0.98rem;
-    }
-
-    .highlight {
-      background: linear-gradient(180deg, rgba(17, 28, 21, 0.96), rgba(10, 15, 12, 0.96));
-      border-top: 1px solid rgba(212,175,96,0.15);
-      border-bottom: 1px solid rgba(212,175,96,0.15);
-    }
-
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
-    }
-
-    .step {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(212,175,96,0.12);
-      border-radius: 14px;
-      padding: 24px;
-    }
-
-    .step-number {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #d4af60;
-      color: #0b120d;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      margin-bottom: 14px;
-    }
-
-    .step h4 {
-      color: #f5f5f5;
-      margin-bottom: 10px;
-      font-size: 1.1rem;
-    }
-
-    .step p {
-      color: #cfcfcf;
-      font-size: 0.96rem;
-    }
-
-    .cta-box {
-      background: linear-gradient(180deg, rgba(19, 32, 24, 0.98), rgba(11, 17, 14, 0.98));
-      border: 1px solid rgba(212,175,96,0.22);
-      border-radius: 20px;
-      padding: 38px;
-      text-align: center;
-      box-shadow: 0 14px 35px rgba(0,0,0,0.3);
-    }
-
-    .cta-box h3 {
-      color: #d4af60;
-      font-size: 2rem;
-      margin-bottom: 14px;
-      text-transform: uppercase;
-    }
-
-    .cta-box p {
-      color: #d9d9d9;
-      max-width: 760px;
-      margin: 0 auto 24px;
-    }
-
-    footer {
-      border-top: 1px solid rgba(212,175,96,0.15);
-      padding: 30px 0;
-      background: #07100b;
-    }
-
-    .footer-content {
-      display: flex;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .footer-content p,
-    .footer-content a {
-      color: #bfbfbf;
-      font-size: 0.95rem;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-
-    @media (max-width: 980px) {
-      .hero-content,
-      .features-grid,
-      .steps {
+    .features-grid,
+    .steps,
+    .footer-grid {
         grid-template-columns: 1fr;
-      }
-
-      h1 {
-        font-size: 2.4rem;
-      }
-
-      .header-content {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      nav {
-        gap: 14px;
-      }
     }
 
-    @media (max-width: 640px) {
-      .hero {
-        padding: 60px 0 50px;
-      }
+    .art-grid {
+        gap: 10px;
+    }
 
-      .section-title {
-        font-size: 1.8rem;
-      }
+    .art-caption {
+        font-size: 12px;
+    }
 
-      h1 {
-        font-size: 2rem;
-      }
+    .rank-list {
+        grid-template-columns: repeat(3,1fr);
+    }
 
-      .btn-primary,
-      .btn-secondary {
+    nav a {
+        font-size: 12px;
+    }
+
+    .gold-button,
+    .outline-button {
         width: 100%;
-        text-align: center;
-      }
     }
-  </style>
+
+    .character-button {
+        padding: 12px 18px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+</style>
 </head>
+
 <body>
 
-  <header>
+<header>
     <div class="container header-content">
-      <div class="brand">
-        <img src="logo.webp.png" alt="Logo BETHEBOSS">
-        <div class="brand-text">
-          <strong>BETHEBOSS</strong>
-          <span>Treinamento • Disciplina • Evolução</span>
-        </div>
-      </div>
+        <a href="#inicio" aria-label="BETHEBOSS início">
+            <img class="header-logo" src="logo.webp.png" alt="BETHEBOSS">
+        </a>
 
-      <nav>
-        <a href="#sobre">Sobre</a>
-        <a href="#recursos">Recursos</a>
-        <a href="#como-funciona">Como funciona</a>
-        <a href="#suporte">Suporte</a>
-      </nav>
+        <nav aria-label="Menu principal">
+            <a href="#trailer">Trailer</a>
+            <a href="#aplicativo">O aplicativo</a>
+            <a href="#evolucao">Patentes</a>
+            <a href="#recursos">Recursos</a>
+            <a href="#faq">Dúvidas</a>
+        </nav>
     </div>
-  </header>
+</header>
 
-  <section class="hero">
-    <div class="container hero-content">
-      <div>
-        <span class="tag">BETA 1 • ANDROID</span>
-        <img class="hero-logo" src="logo.webp.png" alt="Logo BETHEBOSS">
+<main>
 
-        <h1>Seja o chefe da sua própria evolução.</h1>
-        <p>
-          O BETHEBOSS transforma treino, disciplina e constância em uma jornada de evolução pessoal.
-          Cumpra missões, suba de patente, fortaleça sua rotina e construa sua melhor versão todos os dias.
+<section class="hero" id="inicio">
+    <div class="container hero-grid">
+
+        <div class="reveal">
+
+            <img class="hero-logo"
+                 src="logo.webp.png"
+                 alt="Logo oficial BETHEBOSS">
+
+            <span class="eyebrow">Sua missão começa agora</span>
+
+            <h1>
+                CONQUISTE SUA
+                <span class="gold">MELHOR VERSÃO.</span>
+            </h1>
+
+            <p class="hero-description">
+                Transforme seu treinamento em uma jornada de
+                disciplina e evolução. Cumpra missões, conquiste
+                experiência, avance pelas patentes e desafie
+                seus próprios limites com responsabilidade.
+            </p>
+
+            <div class="button-row">
+                <a class="gold-button" href="#trailer">
+                    ASSISTIR AO TRAILER
+                </a>
+                <a class="outline-button" href="#evolucao">
+                    CONHECER AS PATENTES
+                </a>
+            </div>
+
+            <p class="hero-note">
+                Beta 1 · Android · Gratuito · Sem anúncios
+            </p>
+
+        </div>
+
+        <div class="reveal">
+            <img class="hero-art"
+                 src="Mural Épico Be The Boss.png"
+                 alt="Arte promocional BETHEBOSS">
+        </div>
+
+    </div>
+</section>
+
+<div class="stats-bar">
+    <div class="container stats-grid">
+
+        <div class="stat">
+            <strong>9</strong>
+            <span>Patentes</span>
+        </div>
+
+        <div class="stat">
+            <strong>8</strong>
+            <span>Ligas competitivas</span>
+        </div>
+
+        <div class="stat">
+            <strong>18</strong>
+            <span>Retratos de evolução</span>
+        </div>
+
+        <div class="stat">
+            <strong>100%</strong>
+            <span>Foco em evolução</span>
+        </div>
+
+    </div>
+</div>
+
+<section class="trailer-section" id="trailer">
+    <div class="container trailer-layout">
+
+        <div class="trailer-copy">
+
+            <span class="eyebrow">Trailer promocional</span>
+
+            <h2>
+                VOCÊ ESTÁ PRONTO
+                PARA SUA PRÓXIMA MISSÃO?
+            </h2>
+
+            <p>
+                Conheça o universo BETHEBOSS. Uma experiência
+                de treinamento gamificada, inspirada na
+                disciplina e na determinação militar.
+            </p>
+
+            <p>
+                Não importa de onde você começa.
+                O que importa é a pessoa que você
+                decide se tornar.
+            </p>
+
+            <a class="outline-button" href="#aplicativo">
+                EXPLORE O APLICATIVO
+            </a>
+
+        </div>
+
+        <div>
+            <div class="video-frame">
+                <iframe
+                    src="https://www.youtube-nocookie.com/embed/jI9aWtDB6Bk?rel=0"
+                    title="Trailer promocional BETHEBOSS"
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <p style="text-align:center;margin-top:12px;font-size:13px;color:#A3AFA5">
+                <a href="https://youtube.com/shorts/jI9aWtDB6Bk"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Assistir também no YouTube
+                </a>
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<section id="aplicativo">
+    <div class="container">
+
+        <div class="section-heading">
+            <span class="eyebrow">Seu centro de comando</span>
+            <h2>CONHEÇA O BETHEBOSS</h2>
+            <p>
+                Descubra uma nova maneira de acompanhar
+                seus treinamentos e transformar cada
+                atividade em progresso.
+            </p>
+        </div>
+
+        <div class="art-grid">
+
+            <article class="art-card">
+                <img loading="lazy"
+                     src="Painel BETHEBOSS_ Operação Concluída.png"
+                     alt="Arte da Base operacional"
+                     class="zoom-image"
+                     tabindex="0">
+                <div class="art-caption">BASE OPERACIONAL</div>
+            </article>
+
+            <article class="art-card">
+                <img loading="lazy"
+                     src="Mural Épico Be The Boss.png"
+                     alt="Arte promocional da evolução diária"
+                     class="zoom-image"
+                     tabindex="0">
+                <div class="art-caption">EVOLUÇÃO DIÁRIA</div>
+            </article>
+
+            <article class="art-card">
+                <img loading="lazy"
+                     src="Betheboss_ Treino e evolução militar.png"
+                     alt="Arte promocional de XP e patentes"
+                     class="zoom-image"
+                     tabindex="0">
+                <div class="art-caption">CONQUISTE PATENTES</div>
+            </article>
+
+            <article class="art-card">
+                <img loading="lazy"
+                     src="Recruta_ Treinamento, Disciplina e Evolução.png"
+                     alt="Arte promocional das missões"
+                     class="zoom-image"
+                     tabindex="0">
+                <div class="art-caption">CUMPRA MISSÕES</div>
+            </article>
+
+        </div>
+
+        <p style="text-align:center;color:#A3AFA5;font-size:12px;margin-top:20px">
+            Artes promocionais ilustrativas do BETHEBOSS.
+            A interface pode variar conforme a versão do aplicativo.
+            Toque nas imagens para ampliar.
         </p>
 
-        <div class="hero-buttons">
-          <a href="#suporte" class="btn-primary">Quero conhecer</a>
-          <a href="#recursos" class="btn-secondary">Ver recursos</a>
-        </div>
-
-        <p class="hero-note">Lançamento em breve no Google Play.</p>
-      </div>
-
-      <div class="hero-card">
-        <h3>O que você encontra no app</h3>
-        <ul>
-          <li>Missões físicas e de disciplina diária</li>
-          <li>Sistema de evolução por patentes</li>
-          <li>Ranking competitivo com nome de guerra</li>
-          <li>Operações diárias com progresso operacional</li>
-          <li>Arsenal BOSS e personalização em expansão</li>
-          <li>Experiência visual inspirada em treinamento militar</li>
-        </ul>
-      </div>
     </div>
-  </section>
+</section>
 
-  <section id="sobre">
+<section class="evolution" id="evolucao">
     <div class="container">
-      <h2 class="section-title">Mais que um treino</h2>
-      <p class="section-subtitle">
-        O BETHEBOSS não é apenas um aplicativo de exercícios. Ele foi criado para quem quer vencer a procrastinação,
-        construir disciplina e evoluir na prática, um dia de cada vez.
-      </p>
 
-      <div class="features-grid">
-        <div class="feature-card">
-          <h3>Disciplina diária</h3>
-          <p>Transforme pequenas ações em progresso real com uma rotina guiada por metas claras e objetivas.</p>
+        <div class="section-heading">
+            <span class="eyebrow">Uma jornada de conquistas</span>
+            <h2>DE RECRUTA A BOSS</h2>
+            <p>
+                Cada patente representa uma nova etapa
+                da sua evolução. Explore os personagens
+                e descubra os nove níveis da jornada.
+            </p>
         </div>
 
-        <div class="feature-card">
-          <h3>Evolução gamificada</h3>
-          <p>Ganhe XP, avance de patente e acompanhe sua evolução de forma visual, motivadora e estratégica.</p>
+        <div class="character-controls">
+            <button class="character-button active"
+                    id="male-button"
+                    aria-pressed="true">
+                OPERADOR
+            </button>
+
+            <button class="character-button"
+                    id="female-button"
+                    aria-pressed="false">
+                OPERADORA
+            </button>
         </div>
 
-        <div class="feature-card">
-          <h3>Identidade forte</h3>
-          <p>O usuário assume um nome de guerra e entra em uma jornada de crescimento pessoal com temática militar premium.</p>
+        <div class="character-layout">
+
+            <div>
+                <img class="character-image"
+                     id="character-image"
+                     src="avatares-masculinos/01%20-%20Recruta.png"
+                     alt="Avatar Recruta">
+            </div>
+
+            <div class="rank-info">
+
+                <div class="rank-number" id="rank-number">
+                    PATENTE 01 DE 09
+                </div>
+
+                <h3 class="rank-title" id="rank-title">
+                    RECRUTA
+                </h3>
+
+                <p class="rank-description" id="rank-description">
+                    Toda grande jornada começa com uma decisão.
+                    Aqui começa sua história no BETHEBOSS.
+                </p>
+
+                <div class="rank-navigation">
+                    <button class="arrow-button"
+                            id="previous-rank"
+                            aria-label="Patente anterior">
+                        &#8592;
+                    </button>
+
+                    <button class="arrow-button"
+                            id="next-rank"
+                            aria-label="Próxima patente">
+                        &#8594;
+                    </button>
+                </div>
+
+                <div class="rank-progress"
+                     id="rank-progress"></div>
+
+                <div class="rank-list"
+                     id="rank-list"></div>
+
+            </div>
+
         </div>
-      </div>
     </div>
-  </section>
+</section>
 
-  <section id="recursos" class="highlight">
+<section id="recursos">
     <div class="container">
-      <h2 class="section-title">Recursos principais</h2>
-      <p class="section-subtitle">
-        Uma estrutura pensada para engajar, desafiar e manter o usuário em movimento.
-      </p>
 
-      <div class="features-grid">
-        <div class="feature-card">
-          <h3>Base operacional</h3>
-          <p>Visualize seu avatar, prazo operacional, progresso, SM, patente atual e status geral da sua jornada.</p>
+        <div class="section-heading">
+            <span class="eyebrow">Seu universo operacional</span>
+            <h2>MAIS QUE UM APLICATIVO DE TREINO</h2>
+            <p>
+                Uma experiência construída para transformar
+                esforço, consistência e disciplina em conquistas.
+            </p>
         </div>
 
-        <div class="feature-card">
-          <h3>Campo de treinamento</h3>
-          <p>Receba missões organizadas e acompanhe a conclusão das atividades obrigatórias do dia.</p>
+        <div class="features-grid">
+
+            <article class="feature-card">
+                <div class="feature-number">01</div>
+                <h3>Missões diárias</h3>
+                <p>
+                    Receba objetivos individuais de treinamento
+                    e acompanhe o progresso de cada atividade.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-number">02</div>
+                <h3>Experiência e patentes</h3>
+                <p>
+                    Conquiste XP e avance na hierarquia
+                    militar fictícia do BETHEBOSS.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-number">03</div>
+                <h3>Ligas competitivas</h3>
+                <p>
+                    Acumule pontos competitivos em atividades
+                    elegíveis e dispute sua classificação semanal.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-number">04</div>
+                <h3>Arsenal BOSS</h3>
+                <p>
+                    Conquiste moedas virtuais e adquira
+                    itens para sua jornada. A personalização
+                    visual será expandida em futuras atualizações.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-number">05</div>
+                <h3>Treinamento individual</h3>
+                <p>
+                    Comece de acordo com seu ponto de partida
+                    e acompanhe sua evolução progressivamente.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-number">06</div>
+                <h3>Integridade competitiva</h3>
+                <p>
+                    As classificações valorizam atividades
+                    elegíveis e verificadas. Evolução verdadeira
+                    é o fundamento da nossa competição.
+                </p>
+            </article>
+
         </div>
 
-        <div class="feature-card">
-          <h3>Ranking semanal</h3>
-          <p>Compita com outros operadores e acompanhe promoção, permanência ou rebaixamento de acordo com o desempenho.</p>
-        </div>
-
-        <div class="feature-card">
-          <h3>Patentes e progressão</h3>
-          <p>Do Recruta ao BOSS, cada etapa representa sua constância e desempenho dentro da plataforma.</p>
-        </div>
-
-        <div class="feature-card">
-          <h3>Arsenal BOSS</h3>
-          <p>Sistema de evolução visual e personalização, com expansão futura para uma experiência ainda mais imersiva.</p>
-        </div>
-
-        <div class="feature-card">
-          <h3>Expansão futura</h3>
-          <p>Novos recursos, personalizações, monetização e experiências premium serão adicionados em atualizações futuras.</p>
-        </div>
-      </div>
     </div>
-  </section>
+</section>
 
-  <section id="como-funciona">
+<section class="how-section" id="como-funciona">
     <div class="container">
-      <h2 class="section-title">Como funciona</h2>
-      <p class="section-subtitle">
-        A jornada foi desenhada para ser simples, motivadora e progressiva.
-      </p>
 
-      <div class="steps">
-        <div class="step">
-          <div class="step-number">1</div>
-          <h4>Alistamento</h4>
-          <p>O usuário cria sua conta, escolhe o nome de guerra e define seu perfil inicial.</p>
+        <div class="section-heading">
+            <span class="eyebrow">Sua primeira operação</span>
+            <h2>COMO FUNCIONA</h2>
         </div>
 
-        <div class="step">
-          <div class="step-number">2</div>
-          <h4>Avaliação</h4>
-          <p>Realiza a avaliação inicial para configurar o ponto de partida da jornada.</p>
+        <div class="steps">
+
+            <article class="step">
+                <span>01</span>
+                <h3>Aliste-se</h3>
+                <p>
+                    Crie sua conta e escolha seu nome de guerra.
+                </p>
+            </article>
+
+            <article class="step">
+                <span>02</span>
+                <h3>Faça sua avaliação</h3>
+                <p>
+                    Defina seu ponto de partida e configure
+                    seu treinamento inicial.
+                </p>
+            </article>
+
+            <article class="step">
+                <span>03</span>
+                <h3>Cumpra suas missões</h3>
+                <p>
+                    Treine com responsabilidade, respeitando
+                    seus limites e sua recuperação.
+                </p>
+            </article>
+
+            <article class="step">
+                <span>04</span>
+                <h3>Construa seu legado</h3>
+                <p>
+                    Conquiste experiência, novas patentes
+                    e evolua nas ligas competitivas.
+                </p>
+            </article>
+
         </div>
 
-        <div class="step">
-          <div class="step-number">3</div>
-          <h4>Missões</h4>
-          <p>Cumpre missões diárias e obrigatórias para avançar em disciplina e condicionamento.</p>
-        </div>
-
-        <div class="step">
-          <div class="step-number">4</div>
-          <h4>Evolução</h4>
-          <p>Acumula XP, progride no ranking e sobe de patente até alcançar o nível BOSS.</p>
-        </div>
-      </div>
     </div>
-  </section>
+</section>
 
-  <section id="suporte">
+<div class="manifesto">
+
+    <blockquote>
+        A MAIOR COMPETIÇÃO É CONTRA
+        QUEM VOCÊ FOI ONTEM.
+    </blockquote>
+
+    <p>
+        Treinamento. Disciplina. Evolução.
+    </p>
+
+</div>
+
+<section id="faq">
     <div class="container">
-      <div class="cta-box">
-        <h3>Pronto para sua nova fase?</h3>
+
+        <div class="section-heading">
+            <span class="eyebrow">Informações operacionais</span>
+            <h2>PERGUNTAS FREQUENTES</h2>
+        </div>
+
+        <div class="faq">
+
+            <details>
+                <summary>O BETHEBOSS será gratuito?</summary>
+                <p>
+                    Sim. O Beta 1 será disponibilizado gratuitamente
+                    e sem anúncios. Planos de assinatura poderão
+                    ser introduzidos futuramente.
+                </p>
+            </details>
+
+            <details>
+                <summary>Preciso estar em boa forma para começar?</summary>
+                <p>
+                    Não. O BETHEBOSS utiliza uma avaliação inicial
+                    para determinar seu ponto de partida.
+                    Respeite seus limites e procure orientação
+                    profissional sempre que necessário.
+                </p>
+            </details>
+
+            <details>
+                <summary>E se eu não conseguir fazer barra fixa?</summary>
+                <p>
+                    Você poderá solicitar a dispensa temporária
+                    dessa atividade e continuar sua jornada
+                    com as demais missões aplicáveis.
+                </p>
+            </details>
+
+            <details>
+                <summary>Preciso fazer caminhada, corrida e ciclismo?</summary>
+                <p>
+                    Não. Você poderá escolher uma das três
+                    modalidades cardiovasculares para compor
+                    seu treinamento.
+                </p>
+            </details>
+
+            <details>
+                <summary>O aplicativo possui personagens femininos?</summary>
+                <p>
+                    Sim. O BETHEBOSS possui uma sequência masculina
+                    e outra feminina de evolução visual,
+                    com nove patentes em cada uma.
+                </p>
+            </details>
+
+            <details>
+                <summary>Qual é a diferença entre XP, PC e SM?</summary>
+                <p>
+                    XP representa sua experiência e evolução.
+                    PC representa seus pontos competitivos.
+                    SM é a moeda virtual utilizada nas
+                    funcionalidades internas do aplicativo.
+                </p>
+            </details>
+
+            <details>
+                <summary>Qual é a idade mínima para jogar?</summary>
+                <p>
+                    A idade mínima prevista é de 16 anos.
+                    Usuários de 16 e 17 anos deverão contar
+                    com a assistência dos responsáveis legais.
+                    O acesso desse público dependerá da
+                    implementação dos requisitos de proteção aplicáveis.
+                </p>
+            </details>
+
+            <details>
+                <summary>O aplicativo é militar oficial?</summary>
+                <p>
+                    Não. O BETHEBOSS é uma plataforma independente
+                    de treinamento e desenvolvimento pessoal
+                    com elementos militares fictícios.
+                    Não possui vínculo com forças armadas.
+                </p>
+            </details>
+
+            <details>
+                <summary>Quando estará disponível?</summary>
+                <p>
+                    O BETHEBOSS está em fase de preparação
+                    para o lançamento do Beta 1 no Android.
+                    A disponibilidade depende da conclusão
+                    dos testes e da aprovação na Google Play.
+                </p>
+            </details>
+
+        </div>
+
+    </div>
+</section>
+
+<section class="final-cta" id="download">
+    <div class="container">
+
+        <img src="logo.webp.png"
+             alt="BETHEBOSS"
+             class="final-logo"
+             loading="lazy">
+
+        <span class="eyebrow">Prepare-se para o alistamento</span>
+
+        <h2>SUA NOVA FASE<br>COMEÇA AQUI.</h2>
+
         <p>
-          O BETHEBOSS está entrando em sua fase de lançamento. Se você quer acompanhar o projeto,
-          tirar dúvidas ou entrar em contato, fale conosco.
+            Uma jornada construída para quem deseja desenvolver
+            disciplina, melhorar sua rotina e conquistar uma
+            evolução consistente.
         </p>
-        <div class="hero-buttons" style="justify-content:center;">
-          <a class="btn-primary" href="mailto:murilomcf@hotmail.com">Entrar em contato</a>
-          <a class="btn-secondary" href="mailto:murilomcf@hotmail.com">Suporte</a>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <footer>
-    <div class="container footer-content">
-      <p>© 2026 BETHEBOSS. Todos os direitos reservados.</p>
-      <div class="footer-links">
-        <a href="#">Política de Privacidade</a>
-        <a href="#">Termos de Utilização</a>
-        <a href="mailto:murilomcf@hotmail.com">murilomcf@hotmail.com</a>
-      </div>
+        <span class="launch-status">
+            EM BREVE NA GOOGLE PLAY
+        </span>
+
+        <p style="font-size:13px">
+            Beta gratuito · Android · Sem anúncios
+        </p>
+
     </div>
-  </footer>
+</section>
+
+</main>
+
+<footer id="suporte">
+    <div class="container">
+
+        <div class="footer-grid">
+
+            <div>
+                <img src="logo.webp.png"
+                     alt="BETHEBOSS"
+                     class="footer-logo">
+
+                <p>
+                    TREINAMENTO · DISCIPLINA · EVOLUÇÃO
+                </p>
+
+                <p style="margin-top:15px">
+                    Aplicativo independente de desenvolvimento
+                    pessoal e condicionamento físico.
+                    Não substitui acompanhamento médico
+                    ou orientação profissional.
+                </p>
+            </div>
+
+            <div class="footer-links">
+
+                <strong style="color:#CCA65B">
+                    INFORMAÇÕES E SUPORTE
+                </strong>
+
+                <span>Política de Privacidade — em preparação</span>
+                <span>Termos de Utilização — em preparação</span>
+                <span>Exclusão de Conta — em preparação</span>
+
+                <a href="mailto:murilomcf@hotmail.com">
+                    Contato e suporte
+                </a>
+
+                <a href="mailto:murilomcf@hotmail.com">
+                    murilomcf@hotmail.com
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="copyright">
+            <p>
+                © 2026 BETHEBOSS · Desenvolvido no Brasil.
+            </p>
+        </div>
+
+    </div>
+</footer>
+
+<dialog id="image-dialog">
+    <button class="close-image" id="close-image">
+        FECHAR
+    </button>
+    <img id="expanded-image" alt="Arte promocional ampliada">
+</dialog>
+
+<script>
+
+const ranks = [
+
+    {
+        name: "Recruta",
+        file: "01 - Recruta.png",
+        description: "Toda grande jornada começa com uma decisão. Aqui começa sua história no BETHEBOSS."
+    },
+
+    {
+        name: "Soldado",
+        file: "02 - Soldado.png",
+        description: "A disciplina começa a se tornar parte da sua rotina. Seus primeiros resultados representam o início de uma nova fase."
+    },
+
+    {
+        name: "Cabo",
+        file: "03 - Cabo.png",
+        description: "O compromisso com suas missões começa a demonstrar sua capacidade de evoluir com consistência."
+    },
+
+    {
+        name: "3º Sargento",
+        file: "04 - 3º Sargento.png",
+        description: "Você avançou na jornada. Continue desenvolvendo sua disciplina, seu condicionamento e sua determinação."
+    },
+
+    {
+        name: "2º Sargento",
+        file: "05 - 2º Sargento.png",
+        description: "A evolução é construída por meio de escolhas diárias. Sua trajetória começa a representar uma dedicação maior."
+    },
+
+    {
+        name: "1º Sargento",
+        file: "06 - 1º Sargento.png",
+        description: "Consistência, determinação e experiência. Cada conquista é resultado do caminho que você decidiu percorrer."
+    },
+
+    {
+        name: "Subtenente",
+        file: "07 - Subtenente.png",
+        description: "Uma patente de destaque na jornada. Continue avançando com responsabilidade, disciplina e propósito."
+    },
+
+    {
+        name: "Tenente",
+        file: "08 - Tenente.png",
+        description: "Você está próximo do nível máximo. Uma trajetória marcada pela dedicação e pela evolução individual."
+    },
+
+    {
+        name: "BOSS",
+        file: "09 - BOSS.png",
+        description: "O nível máximo da hierarquia BETHEBOSS. A conquista representa sua jornada, mas sua evolução nunca precisa terminar."
+    }
+
+];
+
+let currentRank = 0;
+let characterType = "masculinos";
+
+const characterImage = document.getElementById("character-image");
+const rankTitle = document.getElementById("rank-title");
+const rankNumber = document.getElementById("rank-number");
+const rankDescription = document.getElementById("rank-description");
+const rankProgress = document.getElementById("rank-progress");
+const rankList = document.getElementById("rank-list");
+
+const maleButton = document.getElementById("male-button");
+const femaleButton = document.getElementById("female-button");
+
+const previousButton = document.getElementById("previous-rank");
+const nextButton = document.getElementById("next-rank");
+
+function updateCharacter() {
+
+    const rank = ranks[currentRank];
+
+    characterImage.src =
+        "avatares-" + characterType + "/" +
+        encodeURIComponent(rank.file);
+
+    characterImage.alt =
+        "Avatar " + characterType + " - " + rank.name;
+
+    rankTitle.textContent = rank.name;
+
+    rankNumber.textContent =
+        "PATENTE " +
+        String(currentRank + 1).padStart(2, "0") +
+        " DE 09";
+
+    rankDescription.textContent = rank.description;
+
+    characterImage.classList.remove("reveal");
+    void characterImage.offsetWidth;
+    characterImage.classList.add("reveal");
+
+    previousButton.disabled = currentRank === 0;
+    nextButton.disabled = currentRank === ranks.length - 1;
+
+    rankProgress.innerHTML = "";
+    rankList.innerHTML = "";
+
+    ranks.forEach((item,index) => {
+
+        const segment = document.createElement("div");
+
+        segment.className =
+            "progress-segment" +
+            (index <= currentRank ? " active" : "");
+
+        rankProgress.appendChild(segment);
+
+        const button = document.createElement("button");
+
+        button.className =
+            "rank-button" +
+            (index === currentRank ? " active" : "");
+
+        button.textContent = item.name;
+
+        button.setAttribute(
+            "aria-pressed",
+            String(index === currentRank)
+        );
+
+        button.addEventListener("click", () => {
+            currentRank = index;
+            updateCharacter();
+        });
+
+        rankList.appendChild(button);
+
+    });
+
+}
+
+function selectCharacter(type) {
+
+    characterType = type;
+
+    const maleSelected = type === "masculinos";
+
+    maleButton.classList.toggle("active",maleSelected);
+    femaleButton.classList.toggle("active",!maleSelected);
+
+    maleButton.setAttribute("aria-pressed",String(maleSelected));
+    femaleButton.setAttribute("aria-pressed",String(!maleSelected));
+
+    updateCharacter();
+
+}
+
+maleButton.addEventListener("click", () => {
+    selectCharacter("masculinos");
+});
+
+femaleButton.addEventListener("click", () => {
+    selectCharacter("femininos");
+});
+
+previousButton.addEventListener("click", () => {
+    if(currentRank > 0) {
+        currentRank--;
+        updateCharacter();
+    }
+});
+
+nextButton.addEventListener("click", () => {
+    if(currentRank < ranks.length - 1) {
+        currentRank++;
+        updateCharacter();
+    }
+});
+
+updateCharacter();
+
+const dialog = document.getElementById("image-dialog");
+const expandedImage = document.getElementById("expanded-image");
+
+document.querySelectorAll(".zoom-image").forEach(image => {
+
+    function expand() {
+        expandedImage.src = image.src;
+        expandedImage.alt = image.alt;
+        dialog.showModal();
+    }
+
+    image.addEventListener("click",expand);
+
+    image.addEventListener("keydown",event => {
+
+        if(event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            expand();
+        }
+
+    });
+
+});
+
+document.getElementById("close-image")
+    .addEventListener("click", () => {
+        dialog.close();
+    });
+
+dialog.addEventListener("click",event => {
+
+    if(event.target === dialog) {
+        dialog.close();
+    }
+
+});
+
+</script>
 
 </body>
 </html>
