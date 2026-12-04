@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 
 const [, , projectDir, outputDir, playwrightEntry, chromePath] = process.argv;
 const {chromium} = await import(pathToFileURL(playwrightEntry).href);
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg'};
+const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 const root = resolve(projectDir);
 const server = createServer(async (request, response) => {
   try {
@@ -65,21 +65,68 @@ try {
     await page.getByRole('button',{name:'Ativar áudio'}).click();
     assert.equal(await page.getByRole('button',{name:'Silenciar áudio'}).getAttribute('aria-pressed'), 'true');
     assert.equal(await page.evaluate(() => window.trailerCalls.includes('unmute')), true);
-    await page.getByRole('button',{name:'Operadora',exact:true}).click();
-    for (const name of ['Recruta','Soldado','Cabo','3º Sargento','2º Sargento','1º Sargento','Subtenente','Tenente','BOSS']) {
-      await page.getByRole('button',{name,exact:true}).click();
-      assert.equal(await page.locator('#rank-image').getAttribute('alt'), 'Operadora '+name);
-      await page.locator('#rank-image').evaluate(image => image.decode());
+    const artReport = await page.locator('img[src*="comercial-media/v2/0"]').evaluateAll(async images => {
+      for (const image of images) {
+        image.loading = 'eager';
+        await image.decode();
+      }
+      return images.map(image => {
+        const rect = image.getBoundingClientRect();
+        return {loaded: image.naturalWidth > 0, proportional: Math.abs(rect.width / rect.height - image.naturalWidth / image.naturalHeight) < .015};
+      });
+    });
+    assert.equal(artReport.length, 8);
+    assert.ok(artReport.every(art => art.loaded && art.proportional));
+    assert.equal(await page.locator('.league-list li').count(), 8);
+    assert.equal(await page.locator('.faq details').count(), 16);
+    assert.equal(await page.locator('header a[href="#passe"], #fundadores').count(), 0);
+    const artURLs = await page.locator('img[src*="comercial-media/v2/0"]').evaluateAll(images => images.map(image => image.currentSrc));
+    const artBytes = (await Promise.all(artURLs.map(async url => (await (await fetch(url)).arrayBuffer()).byteLength))).reduce((a,b)=>a+b,0);
+    assert.ok(artBytes < 2300000);
+    for (const [label, prefix, folder] of [['Operadora','f','avatares-femininos'],['Operador','m','avatares-masculinos']]) {
+      await page.getByRole('button',{name:label,exact:true}).click();
+      const list = ['Recruta','Soldado','Cabo','3º Sargento','2º Sargento','1º Sargento','Subtenente','Tenente','BOSS'];
+      for (const [index,name] of list.entries()) {
+        await page.getByRole('button',{name,exact:true}).click();
+        const number = String(index+1).padStart(2,'0');
+        const portrait = page.locator('#rank-image');
+        await portrait.evaluate(image => image.decode());
+        assert.equal(await portrait.getAttribute('alt'), label+' '+name);
+        assert.equal(await portrait.getAttribute('src'), folder+'/'+encodeURIComponent(number+' - '+name+'.png'));
+        assert.match(await portrait.evaluate(image => image.currentSrc),new RegExp('/'+prefix+'-'+number+'\\.webp$'));
+        assert.equal((await fetch(origin+'/'+await portrait.getAttribute('src'))).status,200);
+      }
     }
-    await page.getByRole('button',{name:'Operador',exact:true}).click();
-    await page.locator('#rank-image').evaluate(image => image.decode());
-    await page.getByRole('link',{name:'Mercado Pago',exact:true}).click();
-    assert.notEqual(await page.locator('#compra-direta').getAttribute('open'), null);
-    assert.equal(await page.evaluate(() => Array.from(document.links).every(link => !link.hash || link.pathname !== location.pathname || link.hash === '#' || !!document.getElementById(link.hash.slice(1)))), true);
+    await page.getByRole('link',{name:'CONHEÇA SUA NOVA MISSÃO',exact:true}).click();
+    assert.equal(new URL(page.url()).hash,'#aplicativo');
+    for (const [channel,id] of [['Google Play','canais'],['Mercado Pago','compra-direta']]) {
+      await page.getByRole('link',{name:channel,exact:true}).click();
+      assert.notEqual(await page.locator('#'+id).getAttribute('open'),null);
+    }
+    await page.getByText('Preciso frequentar uma academia?',{exact:true}).click();
+    assert.notEqual(await page.getByText('Preciso frequentar uma academia?',{exact:true}).locator('..').getAttribute('open'),null);
+    assert.equal(await page.locator('#condicoes-parcelamento').isHidden(),true);
+    assert.equal(await page.evaluate(() => Array.from(document.links).every(link => !link.hash || link.pathname !== location.pathname || link.hash === '#' || !!document.getElementById(link.hash.slice(1)))),true);
     assert.deepEqual(localErrors, []);
-    console.log(width+'px: layout, trailer controls, 9 ranks, channel navigation and links OK');
+    console.log(width+'px: layout, eight proportional arts, 18 ranks, FAQ, trailer controls and channels OK');
     await page.close();
   }
+  const fallbackPage = await browser.newPage({viewport:{width:390,height:844}});
+  let derivativeBlocked = false;
+  await fallbackPage.route('**/comercial-media/v2/f-04.webp', route => {
+    derivativeBlocked = true;
+    return route.abort();
+  });
+  await fallbackPage.goto(origin, {waitUntil:'domcontentloaded'});
+  await fallbackPage.getByRole('button',{name:'Operadora',exact:true}).click();
+  await fallbackPage.getByRole('button',{name:'3º Sargento',exact:true}).click();
+  await fallbackPage.waitForFunction(() => {
+    const portrait = document.querySelector('#rank-image');
+    return portrait.currentSrc.includes('/avatares-femininos/04%20-') && portrait.naturalWidth > 0;
+  }, undefined, {timeout: 10000});
+  assert.equal(derivativeBlocked,true);
+  console.log('390px: original PNG loads when the WebP is unavailable');
+  await fallbackPage.close();
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));

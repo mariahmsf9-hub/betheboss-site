@@ -1,5 +1,6 @@
 const ranks = ['Recruta', 'Soldado', 'Cabo', '3º Sargento', '2º Sargento', '1º Sargento', 'Subtenente', 'Tenente', 'BOSS'];
 const rankImage = document.querySelector('#rank-image');
+const rankSource = document.querySelector('#rank-source');
 const rankName = document.querySelector('#rank-name');
 const rankCount = document.querySelector('#rank-count');
 const controls = document.querySelector('#rank-control');
@@ -20,7 +21,10 @@ const rankButtons = ranks.map((name, index) => {
 });
 
 function updateRank() {
-  rankImage.src = 'comercial-media/' + gallery + '-' + String(rank + 1).padStart(2, '0') + '.jpg';
+  const index = String(rank + 1).padStart(2, '0');
+  const folder = gallery === 'f' ? 'avatares-femininos' : 'avatares-masculinos';
+  rankSource.srcset = 'comercial-media/v2/' + gallery + '-' + index + '.webp';
+  rankImage.src = folder + '/' + encodeURIComponent(index + ' - ' + ranks[rank] + '.png');
   rankImage.alt = (gallery === 'f' ? 'Operadora ' : 'Operador ') + ranks[rank];
   rankName.textContent = ranks[rank];
   rankCount.textContent = 'Patente ' + (rank + 1) + ' de ' + ranks.length;
@@ -32,6 +36,9 @@ galleryButtons.forEach(button => button.addEventListener('click', () => {
   updateRank();
 }));
 updateRank();
+rankImage.addEventListener('error', () => {
+  if (rankSource.hasAttribute('srcset')) rankSource.removeAttribute('srcset');
+});
 
 document.querySelectorAll('a[href="#canais"], a[href="#compra-direta"]').forEach(link => {
   link.addEventListener('click', () => {
