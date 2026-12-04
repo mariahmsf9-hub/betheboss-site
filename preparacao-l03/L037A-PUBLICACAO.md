@@ -2,7 +2,7 @@
 
 ## Antes da publicação
 
-1. Confirmar a aprovação da correção da arte do Passe e usar o pacote do commit candidato. A arte original com parcelamento aparece somente na prévia privada da L03.4-G. O pacote permitido inclui a arte corrigida e os controles comerciais informativos.
+1. Usar a arte original da prévia L03.4-G, conforme autorização do proprietário. Antes da imagem, o aviso esclarece que o parcelamento ilustrado ainda não foi homologado e que as condições dependem da disponibilidade no lançamento. Os controles comerciais seguem informativos.
 2. Ler CHECKPOINT-PUBLICO.json e conferir novamente o deployment efetivo de betheboss-site. O último deployment visto foi bdd4873b-530a-4ced-ba68-d3b8833feeb3, versão c38d12e2-b5b8-49ea-9a28-192db16466cf a 100%. Se o ativo tiver mudado, capturar novo backup antes de publicar.
 3. Usar o Worker betheboss-site e manter os vínculos existentes. Não mexer no Worker betheboss-www-redirect nem no subdomínio de homologação. O script build-publicacao.mjs monta um diretório limpo por allowlist. Ele não faz upload. Não usar a raiz do repositório como pasta pública.
 4. O candidato contém as cinco rotas de autenticação. A chave publicável de produção não está no pacote. O endpoint de configuração fica indisponível até configurar as variáveis no Worker. Manter essa opção fechada enquanto o projeto Supabase aceita signup pela API e os bloqueios jurídicos permanecem. Não adicionar formulário, proxy de cadastro ou botão de criação de conta.

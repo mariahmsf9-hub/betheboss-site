@@ -76,6 +76,7 @@ try {
     assert.equal(await page.locator('.faq details').count(),16);
     assert.equal(await page.locator('.league-list li').count(),8);
     assert.equal(await page.locator('.pass-art img').evaluate(i=>i.naturalWidth),1672);
+    assert.match(await page.locator('#condicoes-oferta').textContent(),/sujeitas à disponibilidade no lançamento/);
     const art=await page.locator('.pass-art img').boundingBox();
     assert.ok(Math.abs(art.width/art.height-1672/941)<.005);
     assert.match(await page.locator('.pass-summary').textContent(),/49,90.*4,16.*0,14/s);
