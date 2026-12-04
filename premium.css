@@ -114,7 +114,7 @@ figcaption{padding:.65rem .9rem;color:#d8dfd2;font-size:.86rem}
 .narrative p,.section-intro{color:#c3cec0;max-width:57ch}
 .narrative p:last-child{margin-bottom:0}
 .mission-grid article{padding:0;overflow:hidden}
-.mission-grid img,.art>img,.comparison-art img{width:100%;height:auto;object-fit:contain}
+.mission-grid img,.art>img{width:100%;height:auto;object-fit:contain}
 .mission-copy{padding:1.12rem 1.3rem 1.35rem}
 .story-grid>*{min-width:0}
 .story-grid h2{font-size:clamp(2.8rem,4.8vw,4.7rem)}
@@ -135,16 +135,31 @@ figcaption{padding:.65rem .9rem;color:#d8dfd2;font-size:.86rem}
 .portrait{aspect-ratio:auto}
 .portrait picture{display:block}
 .portrait img{width:100%;height:auto;object-fit:contain}
-.comparison-art{position:relative;container-type:inline-size}
-.comparison-label{position:absolute;display:grid;place-items:center;border-radius:3px;background:#181e13;color:var(--light);text-align:center;text-transform:uppercase;font:800 clamp(.46rem,2.1cqw,.82rem)/1 var(--heading);letter-spacing:.07em}
-.comparison-claim{inset:40.7% 20.7% 55.6% 46.5%}
-.comparison-pastel{inset:77.65% 37.5% 10.65% 47.8%}
-.comparison-coxinha{inset:78.3% 3.5% 13.3% 78.7%}
+.hero-equivalence{max-width:49ch;margin:1rem 0 0;color:var(--white);font-size:.94rem}
+.hero-equivalence strong{color:var(--gold);font-weight:800}
+.hero-equivalence-note{margin-top:.22rem}
+#investimento .daily-highlight{color:var(--light);font:800 clamp(1.7rem,3.4vw,2.65rem)/1.1 var(--heading);margin-bottom:.5rem}
+#investimento .section-copy .subnote{color:var(--muted)}
+.value-section{padding-block:clamp(2.4rem,5vw,4.25rem)}
+.value-section h2{max-width:25ch;font-size:clamp(2.5rem,4.5vw,4.3rem)}
+.value-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.25rem,5vw,4rem);align-items:start}
+.value-comparison{margin:0;border-block:1px solid var(--line)}
+.value-comparison div{display:flex;align-items:center;justify-content:space-between;gap:.65rem;padding:.65rem 0}
+.value-comparison div+div{border-top:1px solid var(--line)}
+.value-comparison dt{font-size:.85rem;line-height:1.35;color:var(--white)}
+.value-comparison dd{margin:0;white-space:nowrap;color:var(--light);font:800 clamp(1.55rem,3.5vw,2.5rem)/1 var(--heading)}
+.annual-reason{max-width:66ch;margin-top:1.6rem}
+.annual-reason h3{margin-bottom:.5rem;color:var(--light);font:800 1.6rem/1.1 var(--heading)}
+.annual-reason p{margin-bottom:.5rem;color:#c3cec0}
+.offer #condicoes-parcelamento:not([hidden])+.price{font-size:clamp(1.65rem,3.2vw,2.4rem)}
+.private-offer-art{max-width:640px;margin:1.6rem auto 0}
+.private-pass-art{grid-column:1 / -1;width:min(100%,760px);justify-self:center}
 @media(max-width:780px){
   .hero-grid{padding-bottom:1rem}
   .hero-visual{max-width:470px;justify-self:center}
   .hero h1{max-width:15ch}
   .narrative,.story-grid{grid-template-columns:1fr;gap:1.15rem}
+  .value-grid{grid-template-columns:1fr}
   .narrative h2{margin-bottom:0}
   #ligas .section-copy,#investimento .section-copy{grid-row:1}
   .league-list{grid-template-columns:repeat(4,minmax(0,1fr))}
