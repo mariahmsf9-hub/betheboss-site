@@ -43,6 +43,15 @@ begin
   select jsonb_agg(row) into item from jsonb_array_elements(stats->'applications') row
     where row->>'email'=address;
   assert jsonb_array_length(item)=1 and item->0->>'allowed'='true';
+  assert not has_function_privilege('authenticated','public.btb_zero_expire()','EXECUTE');
+  update btb_zero.requests
+    set created_at=now()-interval '100 days',approved_at=now()-interval '100 days',
+        play_at=now()-interval '100 days',mail_attempt_at=now()-interval '100 days',
+        mail_sent_at=now()-interval '100 days'
+    where id=target;
+  perform public.btb_zero_expire();
+  assert not exists(select from btb_zero.requests where id=target);
+  assert exists(select from btb_commercial.beta_signup_allowlist where email=address);
 end $test$;
 select 'Operacao Zero integration checks passed' as result;
 rollback;

@@ -48,7 +48,7 @@ export function playCsv(existing, approved, newList) {
   return addresses.join('\n')+'\n';
 }
 
-async function readBody(request) {
+async function readBody(request,limit) {
   if (!request.headers.get('Content-Type')?.startsWith('application/json')) throw error(415,'Formato inválido.');
   const reader = request.body?.getReader();
   if (!reader) throw error(400,'Dados ausentes.');
@@ -59,7 +59,7 @@ async function readBody(request) {
       const {done,value}=await reader.read();
       if (done) break;
       size+=value.byteLength;
-      if (size>650000) throw error(413,'Dados acima do limite.');
+      if (size>limit) throw error(413,'Dados acima do limite.');
       text+=decoder.decode(value,{stream:true});
     }
     const data=JSON.parse(text+decoder.decode());
@@ -82,7 +82,7 @@ async function clientKey(request,env,local) {
   return Array.from(new Uint8Array(bytes), byte=>byte.toString(16).padStart(2,'0')).join('');
 }
 
-async function submit(request,env,url,local,data,kind) {
+async function submit(request,env,local,data,kind) {
   if (!uuidPattern.test(data.session)) throw error(400,'Sessão inválida.');
   let fields={};
   if (kind==='request') {
@@ -91,18 +91,6 @@ async function submit(request,env,url,local,data,kind) {
     if (!emailPattern.test(email) || email.length>254 || !/^[a-z0-9._]{1,30}$/.test(instagram) ||
         data.adult!==true || data.privacy!==true) throw error(400,'Confira os campos e as confirmações.');
     if (local && !email.endsWith('@example.invalid')) throw error(400,'Na prévia, use um e-mail fictício @example.invalid.');
-    if (!local) {
-      if (!env.BTB_ZERO_TURNSTILE_SECRET || typeof data.challenge!=='string' || !data.challenge ||
-          data.challenge.length>2048) throw error(400,'Conclua a verificação de segurança.');
-      const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
-        method:'POST',body:new URLSearchParams({secret:env.BTB_ZERO_TURNSTILE_SECRET,response:data.challenge}),
-        signal:AbortSignal.timeout(8000),
-      });
-      const result=await response.json();
-      if (!response.ok || !result.success || result.hostname!==url.hostname || result.action!=='alistamento') {
-        throw error(400,'Verificação de segurança inválida. Tente novamente.');
-      }
-    }
     fields={p_email:email,p_instagram:instagram,p_adult:true,p_privacy:true};
   }
   if (!await rpc(env,'public',{p_kind:kind,p_client:await clientKey(request,env,local),
@@ -162,16 +150,19 @@ export async function handleZero(request,env,url) {
     const local=url.hostname==='127.0.0.1' && env.BTB_ZERO_URL===staging;
     const hosted=url.protocol==='https:' && url.hostname===env.BTB_ZERO_HOST
       && (env.BTB_ZERO_URL===staging || (env.BTB_ZERO_URL===production && url.hostname==='bethebossapp.com.br'));
-    if (env.BTB_ZERO_ENABLED!=='true' || (!local&&!hosted) || !env.BTB_ZERO_PUBLIC_KEY) {
+    const route=url.pathname.slice('/api/zero/'.length);
+    const publicRoute=['request','visit','play'].includes(route);
+    const enabled=env.BTB_ZERO_ENABLED==='true' ||
+      (env.BTB_ZERO_ENABLED==='admin' && !publicRoute && route!=='config');
+    if (!enabled || (!local&&!hosted) || !env.BTB_ZERO_PUBLIC_KEY) {
       throw error(503,'Central ainda indisponível.');
     }
-    const route=url.pathname.slice('/api/zero/'.length);
     if (route==='config' && request.method==='GET') {
-      return json({preview:local,siteKey:local ? null : env.BTB_ZERO_TURNSTILE_SITE_KEY || null});
+      return json({preview:local});
     }
     if (request.method!=='POST' || request.headers.get('Origin')!==url.origin) throw error(403,'Origem não autorizada.');
-    const data=await readBody(request);
-    if (['request','visit','play'].includes(route)) return await submit(request,env,url,local,data,route);
+    const data=await readBody(request,route==='export' ? 650000 : publicRoute ? 4096 : 16384);
+    if (publicRoute) return await submit(request,env,local,data,route);
     const cookie=request.headers.get('Cookie')?.match(/(?:^|;\s*)btb_zero_session=([A-Za-z0-9._-]+)/)?.[1];
     const bearer=cookie ? 'Bearer '+cookie : '';
     if (route==='auth/logout') return sessionResponse({ok:true},'',local);
@@ -192,5 +183,11 @@ export async function handleZero(request,env,url) {
     throw error(404,'Operação indisponível.');
   } catch (problem) {
     return json({error:problem.status ? problem.message : 'Serviço temporariamente indisponível.'},problem.status || 503);
+  }
+}
+
+export async function runZeroRetention(env) {
+  if (env.BTB_ZERO_HOST==='bethebossapp.com.br' && env.BTB_ZERO_URL===production) {
+    await rpc(env,'expire',{});
   }
 }

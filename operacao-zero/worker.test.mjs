@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {handleZero,runZeroRetention} from './worker.mjs';
+import siteWorker from '../site-worker.mjs';
+
+const host='https://bethebossapp.com.br';
+const env={
+  BTB_ZERO_ENABLED:'true',
+  BTB_ZERO_HOST:'bethebossapp.com.br',
+  BTB_ZERO_URL:'https://geibmkgqhjrzuarfvlzu.supabase.co',
+  BTB_ZERO_PUBLIC_KEY:'public-fixture',
+  BTB_ZERO_SERVER_KEY:'server-fixture',
+  BTB_ZERO_RATE_SECRET:'rate-fixture',
+  BTB_ZERO_RESEND_KEY:'resend-fixture',
+  BTB_ZERO_RESEND_FROM:'BETHEBOSS <from@example.invalid>',
+};
+const id='10000000-2000-4000-8000-000000000001';
+const application={session:id,email:'synthetic@example.invalid',instagram:'tester.demo',adult:true,privacy:true};
+function post(path,data,{origin=host,cookie=''}={}) {
+  const url=new URL('/api/zero/'+path,host);
+  return handleZero(new Request(url,{method:'POST',headers:{Origin:origin,Cookie:cookie,
+    'CF-Connecting-IP':'192.0.2.7','Content-Type':'application/json'},body:JSON.stringify(data)}),env,url);
+}
+
+test('hosted form works without a challenge and keeps origin, server validation and rate limits',async t=>{
+  const intercepted=t.mock.method(globalThis,'fetch',async (url,options)=>{
+    assert.match(url,/\/rest\/v1\/rpc\/btb_zero_public$/);
+    const data=JSON.parse(options.body);
+    assert.equal(data.p_email,application.email);
+    assert.match(data.p_client,/^[0-9a-f]{64}$/);
+    return Response.json(intercepted.mock.callCount()===0);
+  });
+  assert.equal((await post('request',application)).status,200);
+  assert.equal((await post('request',application)).status,429);
+  assert.equal((await post('request',{...application,adult:false})).status,400);
+  assert.equal((await post('request',application,{origin:'https://example.invalid'})).status,403);
+  assert.equal((await post('request',{...application,ignored:'x'.repeat(4200)})).status,413);
+  assert.equal((await post('request',{...application,website:'robot'})).status,200);
+  assert.equal(intercepted.mock.callCount(),2);
+});
+
+test('authorization email is sent only after database approval and records a provider receipt',async t=>{
+  let approved=false;
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    const body=JSON.parse(options.body);
+    calls.push(url);
+    if(url.endsWith('/btb_zero_manage')){
+      assert.equal(body.p_action,'mail');
+      assert.deepEqual(body.p_ids,[id]);
+      return approved ? Response.json({email:application.email}) : Response.json({}, {status:403});
+    }
+    if(url==='https://api.resend.com/emails'){
+      assert.deepEqual(body.to,[application.email]);
+      assert.equal(options.headers['Idempotency-Key'],'betheboss-operacao-zero/'+id);
+      assert.match(body.text,/https:\/\/play\.google\.com\/apps\/testing\/com\.betheboss\.app/);
+      return Response.json({id:'simulated-provider-receipt'});
+    }
+    assert.match(url,/\/btb_zero_mail_done$/);
+    assert.deepEqual(body,{p_id:id,p_receipt:'simulated-provider-receipt'});
+    return new Response(null,{status:204});
+  });
+  const credentials={cookie:'btb_zero_session=jwt-fixture'};
+  assert.equal((await post('send',{id})).status,401);
+  assert.equal((await post('send',{id},credentials)).status,403);
+  assert.equal(calls.length,1);
+  approved=true;
+  assert.equal((await post('send',{id},credentials)).status,200);
+  assert.equal(calls.length,4);
+});
+
+test('daily retention uses only the production-configured database, including while the form is paused',async t=>{
+  const intercepted=t.mock.method(globalThis,'fetch',async url=>{
+    assert.equal(url,env.BTB_ZERO_URL+'/rest/v1/rpc/btb_zero_expire');
+    return Response.json({});
+  });
+  await runZeroRetention({...env,BTB_ZERO_URL:'https://hmpahntzlqtegfhqmgbq.supabase.co'});
+  assert.equal(intercepted.mock.callCount(),0);
+  await runZeroRetention({...env,BTB_ZERO_ENABLED:'false'});
+  assert.equal(intercepted.mock.callCount(),1);
+});
+
+test('private rollout keeps the admin shell available and the public acquisition closed',async()=>{
+  const config={...env,BTB_ZERO_ENABLED:'admin',
+    ASSETS:{async fetch(){return new Response('page <!-- operacao-zero:start -->link<!-- operacao-zero:end -->');}}};
+  const get=path=>siteWorker.fetch(new Request(host+path),config);
+  assert.equal((await get('/admin')).status,200);
+  assert.equal((await get('/alistamento')).status,404);
+  assert.equal((await get('/api/zero/config')).status,503);
+  assert.equal(await (await get('/')).text(),'page ');
+});

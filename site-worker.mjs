@@ -1,7 +1,7 @@
 import authWorker from './auth/worker.mjs';
 import erasureWorker from './excluir-conta/route.mjs';
 import { landingAssets, zeroAssets } from './public-assets.mjs';
-import { handleZero } from './operacao-zero/worker.mjs';
+import { handleZero, runZeroRetention } from './operacao-zero/worker.mjs';
 
 const publicPaths = new Set(landingAssets.map(name => '/' + name));
 const zero = new Map([
@@ -15,6 +15,9 @@ const landingHeaders = {
 };
 
 export default {
+  scheduled(event,env,context) {
+    if (event.cron==='15 6 * * *') context.waitUntil(runZeroRetention(env));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/zero/')) return handleZero(request,env,url);
@@ -32,7 +35,9 @@ export default {
       ['/excluir-conta', '/excluir-conta/index.html'],
       ['/excluir-conta/exclusao.js', '/excluir-conta/exclusao.js'],
       ['/excluir-conta/exclusao.css', '/excluir-conta/exclusao.css']]);
-    if ((zero.has(path) && env.BTB_ZERO_ENABLED !== 'true') ||
+    const centralEnabled = env.BTB_ZERO_ENABLED==='true' ||
+      (env.BTB_ZERO_ENABLED==='admin' && path!=='/alistamento');
+    if ((zero.has(path) && !centralEnabled) ||
         (path !== '/' && !publicPaths.has(path) && !legal.has(path) && !zero.has(path))) {
       return new Response(null, {status: 404, headers: landingHeaders});
     }
@@ -54,9 +59,7 @@ export default {
       headers.set('Cache-Control','no-store');
       headers.set('X-Robots-Tag','noindex, nofollow');
       headers.set('Referrer-Policy','no-referrer');
-      const challenge = path==='/alistamento' ? ' https://challenges.cloudflare.com' : '';
-      headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self'"+challenge+
-        "; frame-src 'self'"+challenge+"; connect-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
+      headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
     }
     return new Response(response.body, {status: response.status, headers});
   },

@@ -31,14 +31,14 @@
         <button type="button" role="tab" id="autorizado-tab" aria-selected="false" aria-controls="autorizado" tabindex="-1">Já fui autorizado</button>
       </div>
       <section id="solicitar" role="tabpanel" aria-labelledby="solicitar-tab" class="panel">
-        <p class="hint" id="request-hint">A solicitação fica pendente de aprovação. Use a conta Google com que você pretende instalar o aplicativo.</p>
+        <p class="hint" id="request-hint">A solicitação fica pendente de aprovação. Informe o Gmail da conta que você usa na Play Store para participar do teste fechado.</p>
         <form id="solicitacao" method="post" autocomplete="off">
           <label class="field" for="instagram">
             Usuário no Instagram
             <input id="instagram" name="instagram" type="text" required maxlength="31" pattern="@?[A-Za-z0-9._]{1,30}">
           </label>
           <label class="field" for="email">
-            E-mail utilizado na Google Play
+            E-mail da conta usada na Play Store
             <input id="email" name="email" type="email" required maxlength="254" autocomplete="email">
           </label>
           <label class="check">
@@ -53,7 +53,6 @@
             <a href="https://bethebossapp.com.br/privacidade" target="_blank" rel="noopener noreferrer" class="policy-inline">Ler a política oficial <span aria-hidden="true">↗</span></a>
           </div>
           <div hidden><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
-          <div id="challenge" hidden></div>
           <button class="action" type="submit" disabled>SOLICITAR ALISTAMENTO</button>
         </form>
         <p id="confirmacao" class="confirmation" role="status"></p>
