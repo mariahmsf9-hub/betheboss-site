@@ -72,20 +72,13 @@ async function requestRecovery(env,data) {
   const email=emailOf(data.email);
   if (email.length>254 || !emailPattern.test(email)) throw error(400,'Informe um e-mail válido.');
   const unavailable='O serviço de recuperação está temporariamente indisponível. Tente novamente em instantes.';
-  const key=env.BTB_ZERO_PUBLIC_KEY;
-  if (!key) throw error(503,unavailable);
-  const url=new URL('/auth/v1/recover',env.BTB_ZERO_URL);
   const site=env.BTB_ZERO_URL===production ? 'bethebossapp.com.br' : env.BTB_ZERO_HOST;
-  url.searchParams.set('redirect_to','https://'+site+'/auth/recuperacao');
+  const destination=encodeURIComponent('https://'+site+'/auth/recuperacao');
   try {
-    const response=await fetch(url,{
-      method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},
-      body:JSON.stringify({email}),redirect:'error',signal:AbortSignal.timeout(12000),
-    });
+    await auth(env,'recover?redirect_to='+destination,{email});
+  } catch (problem) {
     // Provider mail failures and per-address limits can depend on whether an account exists.
-    await response.body?.cancel().catch(()=>{});
-  } catch {
-    throw error(503,unavailable);
+    if (!problem.status) throw error(503,unavailable);
   }
   return json({ok:true});
 }

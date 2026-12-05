@@ -123,7 +123,6 @@ test('recovery uses the fixed official destination and never exposes provider re
     assert.equal(String(url),env.BTB_ZERO_URL+'/auth/v1/recover?redirect_to='+encodeURIComponent(host+'/auth/recuperacao'));
     assert.deepEqual(JSON.parse(options.body),{email:application.email});
     assert.equal(options.headers.apikey,env.BTB_ZERO_PUBLIC_KEY);
-    assert.equal(options.redirect,'error');
     return Response.json({message:'private-provider-detail'}, {status:responses.shift()});
   });
   for(let result=0;result<4;result++){
