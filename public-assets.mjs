@@ -16,3 +16,8 @@ export const landingAssets = [
   })),
 ];
 export const authAssets = ['auth/index.html','auth/auth.css','auth/auth.mjs'];
+
+export const zeroAssets = [
+  'index.html','admin.html','operacao-zero.css','operacao-zero.js','admin.js','admin.css',
+  'BarlowCondensed-ExtraBold.ttf','BarlowCondensed-OFL.txt',
+].map(file => 'operacao-zero/'+file);

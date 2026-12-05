@@ -1,0 +1,196 @@
+const staging = 'https://hmpahntzlqtegfhqmgbq.supabase.co';
+const production = 'https://geibmkgqhjrzuarfvlzu.supabase.co';
+const play = 'https://play.google.com/apps/testing/com.betheboss.app';
+const emailPattern = /^[a-z0-9][a-z0-9._+%-]*@[a-z0-9.-]+\.[a-z]{2,}$/i;
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const privateHeaders = {'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'};
+const json = (body, status=200) => Response.json(body,{status,headers:privateHeaders});
+const error = (status, message) => Object.assign(new Error(message),{status});
+function sessionResponse(body,token,local) {
+  const response=json(body);
+  const secure=local ? '' : '; Secure';
+  response.headers.set('Set-Cookie','btb_zero_session='+token+
+    '; Path=/api/zero; HttpOnly; SameSite=Strict'+secure+(token ? '' : '; Max-Age=0'));
+  return response;
+}
+
+async function backend(env, path, body, bearer, method='POST') {
+  const key = bearer ? env.BTB_ZERO_PUBLIC_KEY : env.BTB_ZERO_SERVER_KEY;
+  if (!key) throw error(503,'Serviço ainda indisponível.');
+  const response = await fetch(env.BTB_ZERO_URL + path, {
+    method, headers:{apikey:key, ...(bearer || /^eyJ/.test(key) ? {Authorization:bearer || 'Bearer '+key} : {}),
+      'Content-Type':'application/json'},
+    body:method==='GET' ? undefined : JSON.stringify(body),
+    signal:AbortSignal.timeout(12000),
+  });
+  if (!response.ok) {
+    const status = [400,401,403,429].includes(response.status) ? response.status : 503;
+    throw error(status, status===429 ? 'Aguarde alguns minutos e tente novamente.' :
+      status===403 ? 'Operação indisponível ou acesso não autorizado.' : 'Não foi possível concluir a operação.');
+  }
+  const payload = await response.text();
+  return payload ? JSON.parse(payload) : null;
+}
+const rpc = (env,name,body,bearer) => backend(env,'/rest/v1/rpc/btb_zero_'+name,body,bearer);
+const auth = (env,path,body,token,method) => backend(env,'/auth/v1/'+path,body,
+  'Bearer '+(token || env.BTB_ZERO_PUBLIC_KEY),method);
+const emailOf = data => String(data ?? '').trim().toLowerCase();
+const instagramOf = data => String(data ?? '').trim().replace(/^@/,'').toLowerCase();
+
+export function playCsv(existing, approved, newList) {
+  if (typeof existing !== 'string' || existing.length>600000) throw error(400,'Lista inválida.');
+  const before = existing.replace(/^\uFEFF/,'').split(/[\s,;]+/).filter(Boolean).map(emailOf);
+  if (!before.length && newList !== true) throw error(400,'Cole a lista atual da Play ou confirme que a lista é nova.');
+  const addresses = [...new Set([...before,...approved.map(emailOf)])].sort();
+  if (!addresses.length || addresses.length>2000 || addresses.some(value=>value.length>254 || !emailPattern.test(value))) {
+    throw error(400,'Use somente e-mails válidos. A lista aceita até 2.000 endereços.');
+  }
+  return addresses.join('\n')+'\n';
+}
+
+async function readBody(request) {
+  if (!request.headers.get('Content-Type')?.startsWith('application/json')) throw error(415,'Formato inválido.');
+  const reader = request.body?.getReader();
+  if (!reader) throw error(400,'Dados ausentes.');
+  const decoder = new TextDecoder();
+  let text='', size=0;
+  try {
+    for (;;) {
+      const {done,value}=await reader.read();
+      if (done) break;
+      size+=value.byteLength;
+      if (size>650000) throw error(413,'Dados acima do limite.');
+      text+=decoder.decode(value,{stream:true});
+    }
+    const data=JSON.parse(text+decoder.decode());
+    if (!data || Array.isArray(data) || typeof data!=='object') throw Error();
+    return data;
+  } catch (problem) {
+    await reader.cancel();
+    throw error(problem.status || 400,'Não foi possível ler os dados.');
+  }
+}
+
+async function clientKey(request,env,local) {
+  const ip = request.headers.get('CF-Connecting-IP') || (local ? 'preview' : '');
+  if (!ip || !env.BTB_ZERO_RATE_SECRET) throw error(503,'Serviço ainda indisponível.');
+  const encoder=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw',encoder.encode(env.BTB_ZERO_RATE_SECRET),
+    {name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Bahia'}).format(new Date());
+  const bytes=await crypto.subtle.sign('HMAC',key,encoder.encode(day+':'+ip));
+  return Array.from(new Uint8Array(bytes), byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+
+async function submit(request,env,url,local,data,kind) {
+  if (!uuidPattern.test(data.session)) throw error(400,'Sessão inválida.');
+  let fields={};
+  if (kind==='request') {
+    if (data.website) return json({ok:true});
+    const email=emailOf(data.email), instagram=instagramOf(data.instagram);
+    if (!emailPattern.test(email) || email.length>254 || !/^[a-z0-9._]{1,30}$/.test(instagram) ||
+        data.adult!==true || data.privacy!==true) throw error(400,'Confira os campos e as confirmações.');
+    if (local && !email.endsWith('@example.invalid')) throw error(400,'Na prévia, use um e-mail fictício @example.invalid.');
+    if (!local) {
+      if (!env.BTB_ZERO_TURNSTILE_SECRET || typeof data.challenge!=='string' || !data.challenge ||
+          data.challenge.length>2048) throw error(400,'Conclua a verificação de segurança.');
+      const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
+        method:'POST',body:new URLSearchParams({secret:env.BTB_ZERO_TURNSTILE_SECRET,response:data.challenge}),
+        signal:AbortSignal.timeout(8000),
+      });
+      const result=await response.json();
+      if (!response.ok || !result.success || result.hostname!==url.hostname || result.action!=='alistamento') {
+        throw error(400,'Verificação de segurança inválida. Tente novamente.');
+      }
+    }
+    fields={p_email:email,p_instagram:instagram,p_adult:true,p_privacy:true};
+  }
+  if (!await rpc(env,'public',{p_kind:kind,p_client:await clientKey(request,env,local),
+    p_session:data.session,...fields})) throw error(429,'Limite temporário. Tente mais tarde.');
+  return json({ok:true});
+}
+
+async function operatorAuth(env,action,data,bearer,local) {
+  if (action==='login') {
+    if (!emailPattern.test(emailOf(data.email)) || typeof data.password!=='string' || data.password.length>200) {
+      throw error(400,'Confira suas credenciais.');
+    }
+    const session=await auth(env,'token?grant_type=password',{email:emailOf(data.email),password:data.password});
+    if (!await rpc(env,'admin_identity',{},'Bearer '+session.access_token)) {
+      throw error(403,'Conta sem acesso administrativo.');
+    }
+    return sessionResponse({factor:session.user.factors?.find(item=>
+      item.factor_type==='totp' && item.status==='verified')?.id ?? null},session.access_token,local);
+  }
+  if (!await rpc(env,'admin_identity',{},bearer)) throw error(403,'Conta sem acesso administrativo.');
+  if (action==='enroll') {
+    const factor=await auth(env,'factors',{factor_type:'totp',friendly_name:'Central BETHEBOSS'},bearer.slice(7));
+    return json({factor:factor.id,secret:factor.totp.secret});
+  }
+  if (action==='verify' && uuidPattern.test(data.factor) && /^\d{6}$/.test(data.code)) {
+    const route='factors/'+data.factor;
+    const challenge=await auth(env,route+'/challenge',{},bearer.slice(7));
+    const verified=await auth(env,route+'/verify',{challenge_id:challenge.id,code:data.code},bearer.slice(7));
+    return sessionResponse({ok:true},verified.access_token,local);
+  }
+  throw error(400,'Confira a verificação.');
+}
+
+async function sendAuthorization(env,bearer,id,local) {
+  if (local || !env.BTB_ZERO_RESEND_KEY || !env.BTB_ZERO_RESEND_FROM) {
+    throw error(503,'Envio de e-mails indisponível neste ambiente.');
+  }
+  if (!uuidPattern.test(id)) throw error(400,'Seleção inválida.');
+  const {email}=await rpc(env,'manage',{p_action:'mail',p_ids:[id]},bearer);
+  const sent=await fetch('https://api.resend.com/emails',{
+    method:'POST',headers:{Authorization:'Bearer '+env.BTB_ZERO_RESEND_KEY,'Content-Type':'application/json',
+      'Idempotency-Key':'betheboss-operacao-zero/'+id},
+    body:JSON.stringify({from:env.BTB_ZERO_RESEND_FROM,to:[email],subject:'BETHEBOSS — Alistamento autorizado',
+      text:'Seu alistamento foi autorizado. Abra a Google Play com o e-mail cadastrado: '+play+
+        '\n\nVocê terá 30 dias gratuitos após concluir o alistamento. Nesta central não solicitamos pagamentos, senhas ou códigos de segurança.'}),
+    signal:AbortSignal.timeout(10000),
+  });
+  if (!sent.ok) throw error(503,'Envio não confirmado pelo provedor. Tente novamente.');
+  const receipt=await sent.json();
+  if (!receipt.id) throw error(503,'Envio não confirmado pelo provedor.');
+  await rpc(env,'mail_done',{p_id:id,p_receipt:receipt.id});
+  return json({ok:true});
+}
+
+export async function handleZero(request,env,url) {
+  try {
+    const local=url.hostname==='127.0.0.1' && env.BTB_ZERO_URL===staging;
+    const hosted=url.protocol==='https:' && url.hostname===env.BTB_ZERO_HOST
+      && (env.BTB_ZERO_URL===staging || (env.BTB_ZERO_URL===production && url.hostname==='bethebossapp.com.br'));
+    if (env.BTB_ZERO_ENABLED!=='true' || (!local&&!hosted) || !env.BTB_ZERO_PUBLIC_KEY) {
+      throw error(503,'Central ainda indisponível.');
+    }
+    const route=url.pathname.slice('/api/zero/'.length);
+    if (route==='config' && request.method==='GET') {
+      return json({preview:local,siteKey:local ? null : env.BTB_ZERO_TURNSTILE_SITE_KEY || null});
+    }
+    if (request.method!=='POST' || request.headers.get('Origin')!==url.origin) throw error(403,'Origem não autorizada.');
+    const data=await readBody(request);
+    if (['request','visit','play'].includes(route)) return await submit(request,env,url,local,data,route);
+    const cookie=request.headers.get('Cookie')?.match(/(?:^|;\s*)btb_zero_session=([A-Za-z0-9._-]+)/)?.[1];
+    const bearer=cookie ? 'Bearer '+cookie : '';
+    if (route==='auth/logout') return sessionResponse({ok:true},'',local);
+    if (route==='auth/login') return await operatorAuth(env,'login',data,bearer,local);
+    if (!/^Bearer [A-Za-z0-9._-]+$/.test(bearer)) throw error(401,'Entre para continuar.');
+    if (route.startsWith('auth/')) return await operatorAuth(env,route.slice(5),data,bearer,local);
+    if (route==='overview') return json(await rpc(env,'overview',{p_period:data.period,p_before:data.before||null},bearer));
+    if (route==='send') return await sendAuthorization(env,bearer,data.id,local);
+    if (route==='export') {
+      const addresses=await rpc(env,'manage',{p_action:'export'},bearer);
+      return new Response(playCsv(data.existing,addresses,data.newList),{headers:{...privateHeaders,
+        'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="betheboss-play-testadores.csv"'}});
+    }
+    if (route==='manage' && ['approve','play','manual'].includes(data.action)) {
+      return json(await rpc(env,'manage',{p_action:data.action,p_ids:data.ids||[],
+        p_email:emailOf(data.email),p_instagram:instagramOf(data.instagram)},bearer));
+    }
+    throw error(404,'Operação indisponível.');
+  } catch (problem) {
+    return json({error:problem.status ? problem.message : 'Serviço temporariamente indisponível.'},problem.status || 503);
+  }
+}

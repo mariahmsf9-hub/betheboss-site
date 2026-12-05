@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080D0A">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Operação Zero | BETHEBOSS</title>
+  <link rel="icon" href="/comercial-media/logo-oficial.png" type="image/png">
+  <link rel="stylesheet" href="/operacao-zero/operacao-zero.css">
+  <script src="/operacao-zero/operacao-zero.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a href="/"><img src="/comercial-media/logo-oficial.png" width="128" height="76" alt="BETHEBOSS — página inicial"></a>
+    <span id="preview-label" hidden>Homologação</span>
+  </header>
+  <main class="recruitment">
+    <section class="intro" aria-labelledby="titulo">
+      <img class="operators" src="/comercial-media/v2/passe-operadores.webp" width="843" height="688" alt="">
+      <div class="intro-copy">
+        <h1 id="titulo">OPERAÇÃO ZERO</h1>
+        <p class="subtitle">ALISTAMENTO DOS FUNDADORES</p>
+        <p class="access">30 DIAS DE ACESSO GRATUITO</p>
+      </div>
+    </section>
+
+    <div class="console">
+      <div class="navigation" role="tablist" aria-label="Escolher etapa do alistamento">
+        <button type="button" role="tab" id="solicitar-tab" aria-selected="true" aria-controls="solicitar">Solicitar alistamento</button>
+        <button type="button" role="tab" id="autorizado-tab" aria-selected="false" aria-controls="autorizado" tabindex="-1">Já fui autorizado</button>
+      </div>
+      <section id="solicitar" role="tabpanel" aria-labelledby="solicitar-tab" class="panel">
+        <p class="hint" id="request-hint">A solicitação fica pendente de aprovação. Use a conta Google com que você pretende instalar o aplicativo.</p>
+        <form id="solicitacao" method="post" autocomplete="off">
+          <label class="field" for="instagram">
+            Usuário no Instagram
+            <input id="instagram" name="instagram" type="text" required maxlength="31" pattern="@?[A-Za-z0-9._]{1,30}">
+          </label>
+          <label class="field" for="email">
+            E-mail utilizado na Google Play
+            <input id="email" name="email" type="email" required maxlength="254" autocomplete="email">
+          </label>
+          <label class="check">
+            <input name="adult" type="checkbox" required>
+            <span>Confirmo que tenho 18 anos completos ou mais.</span>
+          </label>
+          <div class="consent">
+            <label class="check" for="aceite">
+              <input id="aceite" name="privacy" type="checkbox" required>
+              <span>Li e concordo com a Política de Privacidade.</span>
+            </label>
+            <a href="https://bethebossapp.com.br/privacidade" target="_blank" rel="noopener noreferrer" class="policy-inline">Ler a política oficial <span aria-hidden="true">↗</span></a>
+          </div>
+          <div hidden><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <div id="challenge" hidden></div>
+          <button class="action" type="submit" disabled>SOLICITAR ALISTAMENTO</button>
+        </form>
+        <p id="confirmacao" class="confirmation" role="status"></p>
+      </section>
+      <section id="autorizado" role="tabpanel" aria-labelledby="autorizado-tab" class="panel" hidden>
+        <p class="instructions">Abra a Google Play com a mesma conta Google que você informou no alistamento.</p>
+        <a class="action" href="https://play.google.com/apps/testing/com.betheboss.app" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3.5 20 12 4 20.5V3.5ZM4 3.5l11 11.2M4 20.5l11-11.2"/></svg>
+          <span>INICIAR ALISTAMENTO <small>Google Play</small></span>
+        </a>
+      </section>
+      <footer class="trust">
+        <p>A instalação ocorre exclusivamente pela Google Play. Nesta central, não solicitamos senhas, pagamentos ou códigos de segurança.</p>
+        <a href="https://bethebossapp.com.br/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade <span aria-hidden="true">↗</span></a>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

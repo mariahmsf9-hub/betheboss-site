@@ -1,0 +1,26 @@
+.admin{width:min(76rem,calc(100% - 2rem));margin-inline:auto;padding-bottom:2rem}
+.admin h1{font-size:clamp(2.8rem,8vw,5rem);margin-bottom:1.2rem}
+.admin h2{margin:0 0 .75rem}
+.admin-panel{padding:clamp(.95rem,2.3vw,1.6rem);margin:1rem 0;border:1px solid var(--line);border-radius:.5rem;background:var(--military)}
+#access{max-width:35rem}
+.toolbar{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}
+.toolbar label{display:inline-flex;gap:.55rem;align-items:center}
+.admin select,.admin button:not(.action),.admin textarea{min-height:44px;background:var(--black);color:var(--text);border:1px solid var(--line);padding:.5rem .75rem;border-radius:.35rem;font:inherit}
+.admin button:not(.action):hover{border-color:var(--gold)}
+.admin button:disabled,.action:disabled{opacity:.55;cursor:not-allowed}
+.toolbar+#synced{margin-top:.45rem}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.7rem;margin-top:1rem}
+.metrics div{padding:.75rem;border:1px solid var(--line);border-radius:.4rem;background:var(--military)}
+.metrics dt{color:var(--muted);font-size:.88rem}
+.metrics dd{margin:0;color:var(--light);font:800 2rem/1.15 "Barlow Condensed",sans-serif}
+.table-scroll{overflow-x:auto;margin-block:.75rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:.55rem .7rem;text-align:left;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+th{color:var(--light)}
+details{border-top:1px solid var(--line);padding:.7rem 0}
+summary{cursor:pointer;color:var(--light);min-height:30px}
+details form{margin-top:.8rem;max-width:36rem}
+#mfa-secret{word-break:break-all;color:var(--light)}
+#recent{padding-inline-start:1.3rem;overflow-wrap:anywhere}
+.masthead a{font-size:.9rem}

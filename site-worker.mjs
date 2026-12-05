@@ -1,8 +1,13 @@
 import authWorker from './auth/worker.mjs';
 import erasureWorker from './excluir-conta/route.mjs';
-import { landingAssets } from './public-assets.mjs';
+import { landingAssets, zeroAssets } from './public-assets.mjs';
+import { handleZero } from './operacao-zero/worker.mjs';
 
 const publicPaths = new Set(landingAssets.map(name => '/' + name));
+const zero = new Map([
+  ['/alistamento','/operacao-zero/index.html'], ['/admin','/operacao-zero/admin.html'],
+  ...zeroAssets.filter(file=>!file.endsWith('.html')).map(file=>['/'+file,'/'+file]),
+]);
 const landingHeaders = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -12,6 +17,7 @@ const landingHeaders = {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/zero/')) return handleZero(request,env,url);
     if (url.pathname === '/auth' || url.pathname.startsWith('/auth/')) {
       return authWorker.fetch(request, env);
     }
@@ -26,16 +32,31 @@ export default {
       ['/excluir-conta', '/excluir-conta/index.html'],
       ['/excluir-conta/exclusao.js', '/excluir-conta/exclusao.js'],
       ['/excluir-conta/exclusao.css', '/excluir-conta/exclusao.css']]);
-    if (path !== '/' && !publicPaths.has(path) && !legal.has(path)) {
+    if ((zero.has(path) && env.BTB_ZERO_ENABLED !== 'true') ||
+        (path !== '/' && !publicPaths.has(path) && !legal.has(path) && !zero.has(path))) {
       return new Response(null, {status: 404, headers: landingHeaders});
     }
-    const asset = new URL(path === '/' ? '/index.html' : legal.get(path) ?? path, url);
+    const asset = new URL(path === '/' ? '/index.html' : legal.get(path) ?? zero.get(path) ?? path, url);
     const response = await env.ASSETS.fetch(new Request(asset, {method: request.method, headers: request.headers}));
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(landingHeaders)) headers.set(name, value);
+    if (path==='/' && request.method==='GET' && response.ok && env.BTB_ZERO_ENABLED!=='true') {
+      const page=(await response.text()).replace(/<!-- operacao-zero:start -->[\s\S]*?<!-- operacao-zero:end -->/,'');
+      headers.delete('Content-Length');
+      headers.delete('ETag');
+      return new Response(page,{status:response.status,headers});
+    }
     if (legal.has(path)) {
       headers.set('Referrer-Policy', 'no-referrer');
       headers.set('Content-Security-Policy', "default-src 'self'; connect-src 'self' https://geibmkgqhjrzuarfvlzu.supabase.co; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
+    }
+    if (zero.has(path)) {
+      headers.set('Cache-Control','no-store');
+      headers.set('X-Robots-Tag','noindex, nofollow');
+      headers.set('Referrer-Policy','no-referrer');
+      const challenge = path==='/alistamento' ? ' https://challenges.cloudflare.com' : '';
+      headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self'"+challenge+
+        "; frame-src 'self'"+challenge+"; connect-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
     }
     return new Response(response.body, {status: response.status, headers});
   },

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Central de Comando | BETHEBOSS</title>
+  <link rel="stylesheet" href="/operacao-zero/operacao-zero.css">
+  <link rel="stylesheet" href="/operacao-zero/admin.css">
+  <script src="/operacao-zero/admin.js" defer></script>
+</head>
+<body>
+  <header class="masthead"><a href="/"><img src="/comercial-media/logo-oficial.png" width="112" height="68" alt="BETHEBOSS"></a><a href="/alistamento">Central de Alistamento</a></header>
+  <main class="admin">
+    <h1>Central de Comando</h1>
+    <section id="access" class="admin-panel" aria-label="Acesso administrativo">
+      <form id="entrar" method="post">
+        <label class="field">E-mail administrativo <input type="email" name="email" required autocomplete="username"></label>
+        <label class="field">Senha <input type="password" name="password" required autocomplete="current-password"></label>
+        <button class="action">Entrar</button>
+      </form>
+      <form id="mfa" method="post" hidden>
+        <p id="mfa-info">Informe o código de seis dígitos do autenticador.</p>
+        <code id="mfa-secret" hidden></code>
+        <label class="field">Código <input name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+        <button class="action">Verificar código</button>
+      </form>
+    </section>
+    <p id="admin-status" class="confirmation" role="status"></p>
+    <div id="dashboard" hidden>
+      <div class="toolbar">
+        <label>Período
+          <select id="period">
+            <option value="today">Hoje</option><option value="yesterday">Ontem</option>
+            <option value="week">Últimos sete dias</option><option value="all">Período total</option>
+          </select>
+        </label>
+        <button type="button" id="refresh">Atualizar</button><button type="button" id="logout">Sair da Central</button>
+      </div>
+      <p class="hint" id="synced"></p>
+      <dl class="metrics" id="metrics" aria-label="Indicadores"></dl>
+      <section class="admin-panel">
+        <h2>Solicitações e autorizações</h2>
+        <div class="toolbar">
+          <label><input type="checkbox" id="select-all"> Selecionar nesta página</label>
+          <button type="button" id="approve">Autorizar no Supabase</button>
+          <button type="button" id="confirm-play">Confirmar inclusão na Play</button>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Lista de solicitações">
+          <table><thead><tr><th scope="col">Seleção</th><th scope="col">Recruta</th><th scope="col">Solicitação</th><th scope="col">Supabase</th><th scope="col">Google Play</th><th scope="col">Aviso por e-mail</th></tr></thead><tbody id="requests"></tbody></table>
+        </div>
+        <button type="button" id="next" hidden>Próxima página</button>
+        <details><summary>Registrar e-mail recebido pelo Instagram</summary>
+          <form id="manual" method="post">
+            <label class="field">E-mail Google <input type="email" name="email" required></label>
+            <label class="field">Instagram (opcional) <input type="text" name="instagram" maxlength="31"></label>
+            <button class="action">Registrar para aprovação</button>
+          </form>
+        </details>
+        <details><summary>Exportar CSV da Google Play</summary>
+          <form id="export" method="post">
+            <p class="hint">A importação substitui a lista da Play. Cole todos os endereços da lista atual para uni-los aos e-mails autorizados no Supabase.</p>
+            <label class="field">Lista atual da Play <textarea name="existing" rows="4" maxlength="600000"></textarea></label>
+            <label class="check"><input type="checkbox" name="newList"><span>Vou importar em uma lista nova, sem participantes.</span></label>
+            <button class="action">Baixar CSV</button>
+          </form>
+        </details>
+      </section>
+      <section class="admin-panel">
+        <h2>Cadastros recentes</h2>
+        <ul id="recent"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

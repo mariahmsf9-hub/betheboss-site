@@ -1,0 +1,150 @@
+const $ = id => document.getElementById(id);
+let signedIn=false, factor='', before=null, next=null, refreshing=false, sessionRevision=0;
+const checked = () => [...$('requests').querySelectorAll('input:checked')].map(input=>input.value);
+const info = message => {$('admin-status').textContent=message;};
+const dateTime = new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Bahia',dateStyle:'short',timeStyle:'short'});
+const number = new Intl.NumberFormat('pt-BR');
+const format = value => value ? dateTime.format(new Date(value)) : '—';
+
+async function call(route,data) {
+  const response=await fetch('/api/zero/'+route,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(data)});
+  if (!response.ok) {
+    const body=await response.json();
+    if (response.status===401 && signedIn) signOut();
+    throw new Error(body.error);
+  }
+  return response;
+}
+function signOut() {
+  signedIn=false; factor=''; before=null; next=null; sessionRevision++;
+  for (const id of ['metrics','requests','recent']) $(id).replaceChildren();
+  $('access').hidden=false; $('entrar').hidden=false; $('mfa').hidden=true; $('dashboard').hidden=true;
+  $('mfa-secret').textContent=''; $('mfa-secret').hidden=true; $('mfa-info').textContent='Informe o código de seis dígitos do autenticador.';
+  $('manual').reset(); $('export').reset(); $('mfa').reset(); $('entrar').reset();
+}
+function formHandler(id,handler) {
+  $(id).addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button=event.currentTarget.querySelector('button');
+    button.disabled=true; info('');
+    try {await handler(new FormData(event.currentTarget));}
+    catch (problem) {info(problem.message || 'Tente novamente.');}
+    finally {button.disabled=false;}
+  });
+}
+formHandler('entrar',async fields=>{
+  try {
+    const session=await (await call('auth/login',Object.fromEntries(fields))).json();
+    factor=session.factor;
+    if (!factor) {
+      const setup=await (await call('auth/enroll',{})).json();
+      factor=setup.factor;
+      $('mfa-info').textContent='Adicione esta chave a um aplicativo autenticador e informe o código exibido.';
+      $('mfa-secret').textContent=setup.secret; $('mfa-secret').hidden=false;
+    }
+    $('entrar').hidden=true; $('mfa').hidden=false; $('mfa').querySelector('input').focus();
+  } finally {$('entrar').reset();}
+});
+formHandler('mfa',async fields=>{
+  await call('auth/verify',{factor,code:fields.get('code')});
+  signedIn=true; sessionRevision++;
+  $('mfa').reset(); $('mfa-secret').textContent=''; $('mfa-secret').hidden=true;
+  $('access').hidden=true; $('dashboard').hidden=false;
+  await refresh(true);
+});
+
+function render(data) {
+  const labels={requests:'Solicitações de alistamento',pending:'Solicitações pendentes',
+    allowed:'E-mails autorizados no Supabase',created:'Contas criadas no período',total:'Contas criadas no total',
+    confirmed:'E-mails confirmados',assessed:'Avaliações concluídas · primeiro plano criado',
+    active:'Usuários com atividade registrada',missions:'Missões concluídas',visits:'Visitas · sessões por dia',
+    clicks:'Cliques na Play · sessões por dia',submissions:'Solicitações únicas pelo site'};
+  const cards=Object.entries(labels).map(([key,label])=>{
+    const card=document.createElement('div'), title=document.createElement('dt'), value=document.createElement('dd');
+    title.textContent=label; value.textContent=number.format(data[key]); card.append(title,value); return card;
+  });
+  $('metrics').replaceChildren(...cards);
+  const rows=data.applications.slice(0,100);
+  next=data.applications.length>100 ? rows.at(-1).created_at : null;
+  $('next').hidden=!next;
+  $('select-all').checked=false;
+  $('requests').replaceChildren(...rows.map(renderRequest));
+  if (!rows.length) {
+    const row=$('requests').insertRow(), cell=row.insertCell();
+    cell.colSpan=6; cell.textContent='Nenhuma solicitação no período.';
+  }
+  $('recent').replaceChildren(...data.recent.map(item=>{
+    const entry=document.createElement('li');
+    entry.textContent=format(item.created_at)+' · '+item.email+' · '+(item.confirmed ? 'e-mail confirmado' : 'aguardando confirmação');
+    return entry;
+  }));
+  if (!data.recent.length) $('recent').textContent='Nenhum cadastro no período.';
+  $('synced').textContent='Atualizado '+format(new Date())+' (America/Bahia). Visitas e cliques não representam instalações ou cadastros.';
+}
+function renderRequest(item) {
+  const row=document.createElement('tr'), selection=document.createElement('input');
+  selection.type='checkbox'; selection.value=item.id; selection.setAttribute('aria-label','Selecionar '+item.email);
+  row.insertCell().append(selection);
+  row.insertCell().textContent=item.email+(item.instagram ? ' · @'+item.instagram : '');
+  row.insertCell().textContent=format(item.created_at)+(item.origin==='site' ? ' · Site' : ' · Instagram (manual)');
+  row.insertCell().textContent=item.allowed ? 'Autorizado' : 'Pendente';
+  row.insertCell().textContent=item.play_at ? 'Confirmado' : 'Pendente';
+  const mail=row.insertCell();
+  if (item.mail_sent_at) mail.textContent='Aceito pelo provedor '+format(item.mail_sent_at);
+  else if (item.allowed && item.approved_at && item.play_at) {
+    const button=document.createElement('button');
+    button.type='button'; button.textContent='Enviar autorização';
+    button.addEventListener('click',async()=>{
+      button.disabled=true;
+      try {await call('send',{id:item.id});info('Mensagem aceita pelo provedor.');await refresh(true);}
+      catch(problem){info(problem.message);}
+      finally{button.disabled=false;}
+    });
+    mail.append(button);
+  } else mail.textContent='Aguarda autorização nos dois sistemas';
+  return row;
+}
+async function refresh(manual=false) {
+  if (!signedIn || $('dashboard').hidden || refreshing || (!manual && (document.hidden || checked().length))) return;
+  const requestedSession=sessionRevision;
+  refreshing=true;
+  try {
+    const data=await (await call('overview',{period:$('period').value,before})).json();
+    if (sessionRevision===requestedSession) render(data);
+  } catch(problem){info(problem.message);}
+  finally{refreshing=false;}
+}
+$('period').addEventListener('change',()=>{before=null;refresh(true);});
+$('refresh').addEventListener('click',()=>refresh(true));
+$('next').addEventListener('click',()=>{before=next;refresh(true);});
+$('logout').addEventListener('click',async()=>{
+  try {await call('auth/logout',{});signOut();info('Sessão local encerrada.');}
+  catch(problem){info(problem.message);}
+});
+$('select-all').addEventListener('change',()=>{
+  $('requests').querySelectorAll('input[type="checkbox"]').forEach(input=>{input.checked=$('select-all').checked;});
+});
+for (const [id,action] of [['approve','approve'],['confirm-play','play']]) {
+  $(id).addEventListener('click',async()=>{
+    const ids=checked();
+    if (!ids.length) {info('Selecione pelo menos uma solicitação.');return;}
+    if (action==='play' && !window.confirm('Você já verificou estes endereços na lista da faixa fechada da Google Play?')) return;
+    try {
+      const result=await (await call('manage',{action,ids})).json();
+      info(result.updated+' solicitação(ões) atualizada(s).');
+      await refresh(true);
+    } catch(problem){info(problem.message);}
+  });
+}
+formHandler('manual',async fields=>{
+  await call('manage',{action:'manual',...Object.fromEntries(fields)});
+  $('manual').reset(); info('Endereço registrado para aprovação.'); await refresh(true);
+});
+formHandler('export',async fields=>{
+  const csv=await (await call('export',{existing:fields.get('existing'),newList:fields.has('newList')})).blob();
+  const url=URL.createObjectURL(csv), link=document.createElement('a');
+  link.href=url; link.download='betheboss-play-testadores.csv'; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+setInterval(()=>refresh(),90000);
