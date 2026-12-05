@@ -1,4 +1,5 @@
 import authWorker from './auth/worker.mjs';
+import erasureWorker from './excluir-conta/route.mjs';
 import { landingAssets } from './public-assets.mjs';
 
 const publicPaths = new Set(landingAssets.map(name => '/' + name));
@@ -20,13 +21,22 @@ export default {
     let path;
     try { path = decodeURIComponent(url.pathname); }
     catch { return new Response(null, {status: 400, headers: landingHeaders}); }
-    if (path !== '/' && !publicPaths.has(path)) {
+    if (path === '/api/account-erasure/config') return erasureWorker.fetch(request, env);
+    const legal = new Map([['/privacidade', '/privacidade/index.html'],
+      ['/excluir-conta', '/excluir-conta/index.html'],
+      ['/excluir-conta/exclusao.js', '/excluir-conta/exclusao.js'],
+      ['/excluir-conta/exclusao.css', '/excluir-conta/exclusao.css']]);
+    if (path !== '/' && !publicPaths.has(path) && !legal.has(path)) {
       return new Response(null, {status: 404, headers: landingHeaders});
     }
-    const asset = new URL(path === '/' ? '/index.html' : path, url);
+    const asset = new URL(path === '/' ? '/index.html' : legal.get(path) ?? path, url);
     const response = await env.ASSETS.fetch(new Request(asset, {method: request.method, headers: request.headers}));
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(landingHeaders)) headers.set(name, value);
+    if (legal.has(path)) {
+      headers.set('Referrer-Policy', 'no-referrer');
+      headers.set('Content-Security-Policy', "default-src 'self'; connect-src 'self' https://geibmkgqhjrzuarfvlzu.supabase.co; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
+    }
     return new Response(response.body, {status: response.status, headers});
   },
 };
