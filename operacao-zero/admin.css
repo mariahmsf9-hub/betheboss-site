@@ -21,6 +21,9 @@ th{color:var(--light)}
 details{border-top:1px solid var(--line);padding:.7rem 0}
 summary{cursor:pointer;color:var(--light);min-height:30px}
 details form{margin-top:.8rem;max-width:36rem}
+#mfa-qr{display:block;inline-size:min(220px,100%);block-size:auto;margin:.75rem 0;background:#fff;padding:10px}
+#mfa-setup details{margin-bottom:.6rem}
+#mfa-setup button{margin-bottom:.85rem}
 #mfa-secret{word-break:break-all;color:var(--light)}
 #recent{padding-inline-start:1.3rem;overflow-wrap:anywhere}
 .masthead a{font-size:.9rem}

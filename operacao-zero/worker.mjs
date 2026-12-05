@@ -1,5 +1,7 @@
 const staging = 'https://hmpahntzlqtegfhqmgbq.supabase.co';
 const production = 'https://geibmkgqhjrzuarfvlzu.supabase.co';
+const centralFactorName = 'Central BETHEBOSS';
+const centralTotp = item => item.factor_type==='totp' && item.friendly_name===centralFactorName;
 const play = 'https://play.google.com/apps/testing/com.betheboss.app';
 const emailPattern = /^[a-z0-9][a-z0-9._+%-]*@[a-z0-9.-]+\.[a-z]{2,}$/i;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -23,10 +25,11 @@ function authFailureMessage(path,code) {
     case 'user_banned':
       return 'O acesso com esta conta está indisponível. Entre em contato com o suporte.';
     case 'mfa_verification_failed':
-      return 'Código incorreto. Informe o código de seis dígitos exibido agora no seu aplicativo autenticador.';
+      return 'Código incorreto. Informe o código de seis dígitos exibido agora no seu aplicativo autenticador. Se o erro persistir, ative a data e a hora automáticas no celular e use a entrada mais recente do BETHEBOSS.';
     case 'mfa_challenge_expired':
       return 'O código expirou. Informe o novo código do autenticador e tente novamente.';
     case 'mfa_factor_not_found':
+      return 'Esta configuração não está mais ativa. Entre novamente para usar o autenticador atual.';
     case 'session_not_found':
     case 'bad_jwt':
       return 'Sua verificação terminou. Recarregue a página e entre novamente.';
@@ -34,7 +37,9 @@ function authFailureMessage(path,code) {
       return 'Use a mesma conexão do início ao fim da verificação. Recarregue a página e entre novamente.';
     case 'mfa_factor_name_conflict':
     case 'too_many_enrolled_mfa_factors':
-      return 'Não foi possível configurar um novo autenticador. Se você já iniciou a configuração, fale com o suporte.';
+      return 'Já existe uma configuração pendente ou o limite de autenticadores foi atingido. Reabra a configuração da Central ou use seu autenticador cadastrado.';
+    case 'insufficient_aal':
+      return 'Confirme o código do seu autenticador já cadastrado para continuar.';
     default:
       return path.includes('/factors') ? 'A verificação em duas etapas está indisponível. Tente novamente em instantes.' :
         'O login da Central está indisponível. Tente novamente em instantes.';
@@ -52,11 +57,12 @@ async function backend(env, path, body, bearer, method='POST') {
   });
   if (!response.ok) {
     const authPath = path.startsWith('/auth/v1/');
-    const status = [400,401,403,429].includes(response.status) || (authPath && response.status===422) ? response.status : 503;
+    const status = [400,401,403,429].includes(response.status) || (authPath && [404,422].includes(response.status)) ? response.status : 503;
     if (status===429) throw error(status,'Aguarde alguns minutos e tente novamente.');
     if (authPath) {
       const details=await response.json().catch(()=>null);
-      throw error(status,authFailureMessage(path,details?.error_code ?? details?.code));
+      const code=details?.error_code ?? details?.code;
+      throw Object.assign(error(status,authFailureMessage(path,code)),{authCode:code});
     }
     throw error(status,
       status===403 ? 'Operação indisponível ou acesso não autorizado.' : 'Não foi possível concluir a operação.');
@@ -146,6 +152,13 @@ async function submit(request,env,local,data,kind) {
   return json({ok:true});
 }
 
+function isFirstFactorSession(token) {
+  try {
+    const claims=JSON.parse(atob(token.split('.')[1].replaceAll('-','+').replaceAll('_','/')));
+    return claims.aal==='aal1';
+  } catch { return false; }
+}
+
 async function operatorAuth(env,action,data,bearer,local) {
   if (action==='login') {
     if (!emailPattern.test(emailOf(data.email)) || typeof data.password!=='string' || data.password.length>200) {
@@ -155,13 +168,34 @@ async function operatorAuth(env,action,data,bearer,local) {
     if (!await rpc(env,'admin_identity',{},'Bearer '+session.access_token)) {
       throw error(403,'Conta sem acesso administrativo.');
     }
-    return sessionResponse({factor:session.user.factors?.find(item=>
-      item.factor_type==='totp' && item.status==='verified')?.id ?? null},session.access_token,local);
+    const factors=(await auth(env,'user',undefined,session.access_token,'GET')).factors ?? [];
+    return sessionResponse({
+      factor:factors.find(item=>item.factor_type==='totp' && item.status==='verified')?.id ?? null,
+      pending:factors.some(item=>centralTotp(item) && item.status==='unverified'),
+    },session.access_token,local);
   }
   if (!await rpc(env,'admin_identity',{},bearer)) throw error(403,'Conta sem acesso administrativo.');
-  if (action==='enroll') {
-    const factor=await auth(env,'factors',{factor_type:'totp',friendly_name:'Central BETHEBOSS'},bearer.slice(7));
-    return json({factor:factor.id,secret:factor.totp.secret});
+  if (action==='enroll' || action==='restart') {
+    const token=bearer.slice(7);
+    if (!isFirstFactorSession(token)) throw error(403,'Entre novamente para iniciar a configuração.');
+    const {factors=[]}=await auth(env,'user',undefined,token,'GET');
+    if (factors.some(item=>item.status==='verified')) {
+      throw error(409,'Já existe um autenticador verificado. Entre novamente e use o código dele.');
+    }
+    const pending=factors.find(item=>centralTotp(item) && item.status==='unverified');
+    if (pending && action!=='restart') {
+      throw error(409,'Há uma configuração pendente. Selecione Reiniciar configuração para gerar uma nova chave.');
+    }
+    if (pending) {
+      try {
+        // Supabase also refuses to remove a verified factor from this AAL1 session.
+        await auth(env,'factors/'+pending.id,{},token,'DELETE');
+      } catch (problem) {
+        if (problem.authCode!=='mfa_factor_not_found') throw problem;
+      }
+    }
+    const factor=await auth(env,'factors',{factor_type:'totp',friendly_name:centralFactorName,issuer:'BETHEBOSS'},token);
+    return json({factor:factor.id,secret:factor.totp.secret,qr:factor.totp.qr_code});
   }
   if (action==='verify' && uuidPattern.test(data.factor) && /^\d{6}$/.test(data.code)) {
     const route='factors/'+data.factor;

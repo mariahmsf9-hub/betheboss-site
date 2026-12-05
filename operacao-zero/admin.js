@@ -20,10 +20,40 @@ function signOut() {
   signedIn=false; factor=''; before=null; next=null; sessionRevision++;
   for (const id of ['metrics','requests','recent']) $(id).replaceChildren();
   $('access').hidden=false; $('entrar').hidden=false; $('mfa').hidden=true; $('dashboard').hidden=true;
-  $('mfa-secret').textContent=''; $('mfa-secret').hidden=true; $('mfa-info').textContent='Informe o código de seis dígitos do autenticador.';
+  clearEnrollment(); $('mfa-setup').hidden=true;
+  $('mfa-info').textContent='Informe o código de seis dígitos do autenticador.';
   $('recuperar-senha').hidden=true; $('recuperar-senha').reset();
   $('manual').reset(); $('export').reset(); $('mfa').reset(); $('entrar').reset();
 }
+function clearEnrollment() {
+  $('mfa-secret').textContent='';
+  $('mfa-qr').removeAttribute('src'); $('mfa-qr').hidden=true;
+  $('mfa-manual').open=false; $('mfa-manual').hidden=true;
+}
+async function setupAuthenticator(restart) {
+  if (restart && !confirm('Gerar uma nova chave? Remova do Google Authenticator a entrada criada na tentativa anterior.')) return;
+  const start=$('mfa-start'), reset=$('mfa-restart'), verify=$('mfa').querySelector('button');
+  start.disabled=true; reset.disabled=true; verify.disabled=true;
+  clearEnrollment(); factor=''; $('mfa').hidden=true; $('mfa').reset(); info('');
+  try {
+    const setup=await (await call(restart ? 'auth/restart' : 'auth/enroll',{})).json();
+    factor=setup.factor;
+    $('mfa-setup-info').textContent='No Google Authenticator, toque em + e em Ler código QR. Depois, digite o código de seis dígitos que aparecer. Se estiver prestes a mudar, aguarde o próximo.';
+    const qr=typeof setup.qr==='string' ? setup.qr.match(/<svg\b[\s\S]*<\/svg>/i)?.[0] : null;
+    if (qr) {
+      $('mfa-qr').src='data:image/svg+xml,'+encodeURIComponent(qr);
+      $('mfa-qr').hidden=false;
+    }
+    $('mfa-secret').textContent=setup.secret; $('mfa-manual').hidden=false;
+    start.hidden=true; reset.hidden=false; $('mfa').hidden=false;
+    $('mfa').elements.code.focus();
+  } catch (problem) {
+    info(problem.message);
+    reset.hidden=false;
+  } finally {start.disabled=false; reset.disabled=false; verify.disabled=false;}
+}
+$('mfa-start').addEventListener('click',()=>setupAuthenticator(false));
+$('mfa-restart').addEventListener('click',()=>setupAuthenticator(true));
 function formHandler(id,handler) {
   $(id).addEventListener('submit',async event=>{
     event.preventDefault();
@@ -58,19 +88,25 @@ formHandler('entrar',async fields=>{
   try {
     const session=await (await call('auth/login',Object.fromEntries(fields))).json();
     factor=session.factor;
-    if (!factor) {
-      const setup=await (await call('auth/enroll',{})).json();
-      factor=setup.factor;
-      $('mfa-info').textContent='Adicione esta chave a um aplicativo autenticador e informe o código exibido.';
-      $('mfa-secret').textContent=setup.secret; $('mfa-secret').hidden=false;
+    $('entrar').hidden=true;
+    if (factor) {
+      $('mfa').hidden=false; $('mfa').elements.code.focus();
+    } else {
+      $('mfa-setup').hidden=false;
+      $('mfa-setup-info').textContent=session.pending
+        ? 'Há uma configuração pendente. Reinicie para gerar uma chave nova.'
+        : 'Configure o Google Authenticator para proteger seu acesso à Central.';
+      $('mfa-start').hidden=session.pending; $('mfa-restart').hidden=!session.pending;
+      $(session.pending ? 'mfa-restart' : 'mfa-start').focus();
     }
-    $('entrar').hidden=true; $('mfa').hidden=false; $('mfa').querySelector('input').focus();
   } finally {$('entrar').reset();}
 });
 formHandler('mfa',async fields=>{
-  await call('auth/verify',{factor,code:fields.get('code')});
+  $('mfa-restart').disabled=true;
+  try { await call('auth/verify',{factor,code:fields.get('code')}); }
+  finally { $('mfa-restart').disabled=false; $('mfa').elements.code.value=''; }
   signedIn=true; sessionRevision++;
-  $('mfa').reset(); $('mfa-secret').textContent=''; $('mfa-secret').hidden=true;
+  $('mfa').reset(); clearEnrollment(); $('mfa-setup').hidden=true;
   $('access').hidden=true; $('dashboard').hidden=false;
   await refresh(true);
 });

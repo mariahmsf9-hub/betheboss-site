@@ -136,3 +136,46 @@ test('recovery uses the fixed official destination and never exposes provider re
   assert.equal((await post('overview',{period:'today'})).status,401);
   assert.equal(sent.mock.callCount(),4);
 });
+
+test('restart replaces only the signed-in operator’s pending Central factor',async t=>{
+  const cookie='btb_zero_session=fixture.'+Buffer.from(JSON.stringify({aal:'aal1'})).toString('base64url')+'.fixture';
+  const pending={id,factor_type:'totp',friendly_name:'Central BETHEBOSS',status:'unverified'};
+  const other={...pending,id:'20000000-2000-4000-8000-000000000002',friendly_name:'Other factor'};
+  const fresh={id:other.id,totp:{secret:'fixture-secret',qr_code:'<svg></svg>'}};
+  let factors=[other,pending];
+  const mutations=[];
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    if (url.endsWith('/btb_zero_admin_identity')) return Response.json(true);
+    if (url.endsWith('/user')) return Response.json({factors});
+    if (options.method==='DELETE') {
+      mutations.push(url);
+      assert.ok(url.endsWith('/factors/'+id));
+      return Response.json({id});
+    }
+    assert.ok(url.endsWith('/factors'));
+    mutations.push(url);
+    return Response.json(fresh);
+  });
+  assert.equal((await post('auth/enroll',{},{cookie})).status,409);
+  assert.equal(mutations.length,0);
+  const setup=await post('auth/restart',{factor:other.id},{cookie});
+  assert.equal(setup.status,200);
+  assert.equal(setup.headers.get('Cache-Control'),'no-store');
+  assert.deepEqual(await setup.json(),{factor:other.id,secret:'fixture-secret',qr:'<svg></svg>'});
+  factors=[{...pending,status:'verified'}];
+  assert.equal((await post('auth/restart',{},{cookie})).status,409);
+  const strongCookie=cookie.replace(cookie.split('.')[1],Buffer.from(JSON.stringify({aal:'aal2'})).toString('base64url'));
+  assert.equal((await post('auth/restart',{},{cookie:strongCookie})).status,403);
+  assert.equal(mutations.length,2);
+});
+
+test('an expired MFA challenge directs the operator to the next code without elevating the session',async t=>{
+  t.mock.method(globalThis,'fetch',async url=>{
+    if (url.endsWith('/btb_zero_admin_identity')) return Response.json(true);
+    if (url.endsWith('/challenge')) return Response.json({id});
+    return Response.json({error_code:'mfa_challenge_expired'},{status:422});
+  });
+  const response=await post('auth/verify',{factor:id,code:'123456'},{cookie:'btb_zero_session=jwt-fixture'});
+  assert.equal(response.headers.get('Set-Cookie'),null);
+  assert.match((await response.json()).error,/código expirou/);
+});

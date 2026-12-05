@@ -59,7 +59,7 @@ export default {
       headers.set('Cache-Control','no-store');
       headers.set('X-Robots-Tag','noindex, nofollow');
       headers.set('Referrer-Policy','no-referrer');
-      headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
+      headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'"+(path==='/admin' ? ' data:' : '')+"; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
     }
     return new Response(response.body, {status: response.status, headers});
   },

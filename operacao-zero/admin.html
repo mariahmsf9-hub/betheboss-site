@@ -25,9 +25,19 @@
         <button class="action">Enviar link de recuperação</button>
         <a id="back-to-login" href="#entrar">Voltar para entrar</a>
       </form>
+      <section id="mfa-setup" aria-label="Configurar autenticador" hidden>
+        <p id="mfa-setup-info"></p>
+        <img id="mfa-qr" width="220" height="220" alt="QR Code de configuração do autenticador BETHEBOSS" hidden>
+        <details id="mfa-manual" hidden>
+          <summary>Usar chave manual</summary>
+          <p>No Google Authenticator, toque em +, escolha Inserir chave de configuração e selecione Baseado no tempo.</p>
+          <code id="mfa-secret"></code>
+        </details>
+        <button type="button" id="mfa-start">Configurar autenticador</button>
+        <button type="button" id="mfa-restart" hidden>Reiniciar configuração</button>
+      </section>
       <form id="mfa" method="post" hidden>
         <p id="mfa-info">Informe o código de seis dígitos do autenticador.</p>
-        <code id="mfa-secret" hidden></code>
         <label class="field">Código <input name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
         <button class="action">Verificar código</button>
       </form>
