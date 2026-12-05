@@ -7,7 +7,7 @@ export const landingAssets = [
   ...[
     '01-hero','02-ponto-de-partida','03-missoes-diarias','04-progresso',
     '05-mediapipe','06-ligas','07-arsenal','11-central-de-comando-faq',
-    'brasoes-ligas','10-passe-operacional','passe-operadores',
+    'brasoes-ligas','passe-operadores',
   ].map(name => 'comercial-media/v2/' + name + '.webp'),
   ...['m','f'].flatMap(letter => ranks.flatMap((rank,index) => {
     const number = String(index + 1).padStart(2,'0');

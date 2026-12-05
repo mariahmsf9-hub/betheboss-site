@@ -147,13 +147,11 @@ body:has(:focus-visible):not(:has(.offer-floating:focus-visible)) .offer-floatin
 .pass-summary{text-align:center}
 .pass-logo{width:clamp(5rem,6.2vw,6.25rem);height:auto;margin:0 auto .55rem}
 .pass-summary h2{font-size:clamp(2.35rem,4.25vw,3.8rem);margin:0 0 .75rem}
-.pass-installments{margin:0 0 .5rem;color:var(--light);font:800 clamp(2.65rem,5.5vw,5rem)/.95 var(--heading)}
-.pass-installments-note{margin-top:.45rem}
-.pass-total{margin:0 0 .6rem}
-.pass-total strong{display:block;color:var(--light);font:800 clamp(3.65rem,7vw,6rem)/.92 var(--heading)}
-.pass-total span{display:block;margin-top:.5rem;color:var(--muted)}
-.pass-installments:not([hidden]) + .pass-total strong{display:inline;color:var(--white);font-size:clamp(1.25rem,2vw,1.75rem)}
-.pass-installments:not([hidden]) + .pass-total span{display:inline;margin:0}
+.pass-price{margin:0 0 .6rem}
+.pass-price span{display:block;margin-bottom:.25rem;color:var(--muted)}
+.pass-price strong{display:block;color:var(--light);font:800 clamp(2.65rem,5.5vw,5rem)/.95 var(--heading)}
+.pass-total{margin:0 0 .6rem;color:var(--muted)}
+.pass-total strong{color:var(--white)}
 .pass-access{margin:0;color:var(--white);font-weight:700}
 .pass-benefits.check-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1.2rem;margin:0}
 .pass-benefits li{min-width:0}
@@ -167,7 +165,6 @@ body:has(:focus-visible):not(:has(.offer-floating:focus-visible)) .offer-floatin
 .store-label small{display:block;font-size:.85rem}
 .pass-store-status{margin:.75rem 0 0;color:var(--light)}
 .pass-store-status:empty{margin:0}
-.pass-direct{display:inline-block;margin-top:.75rem;font-size:.9rem}
 .season-notice{max-width:28rem;margin:1rem auto 0;padding:.75rem 1rem;border:1px solid var(--line);border-radius:8px;background:var(--military);font-size:.9rem}
 .season-notice strong{color:var(--light);text-transform:uppercase}
 .season-notice p{margin:.2rem 0 0}

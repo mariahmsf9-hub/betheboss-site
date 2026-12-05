@@ -40,25 +40,26 @@ rankImage.addEventListener('error', () => {
   if (rankSource.hasAttribute('srcset')) rankSource.removeAttribute('srcset');
 });
 
-document.querySelectorAll('a[href="#compra-direta"]').forEach(link => {
-  link.addEventListener('click', () => {
-    document.querySelector(link.hash).open = true;
-  });
-});
-
 const storeStatus = document.querySelector('#disponibilidade-lojas');
-if (['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname)) {
-  document.querySelectorAll('[data-preview-installments]').forEach(element => {
-    element.hidden = false;
-  });
-}
-const storeMessages = {
-  'google-play': 'O alistamento pela Google Play ainda não está aberto ao público.',
-  'app-store': 'O BETHEBOSS ainda não está disponível na App Store.',
+// Set the official listing URL here when the store is ready.
+const stores = {
+  'google-play': {
+    url: null,
+    unavailable: 'O alistamento pela Google Play ainda não está aberto ao público.',
+  },
+  'app-store': {
+    url: null,
+    unavailable: 'O BETHEBOSS ainda não está disponível na App Store.',
+  },
 };
 document.querySelectorAll('.pass-actions button[data-store]').forEach(button => {
   button.addEventListener('click', () => {
-    storeStatus.textContent = storeMessages[button.dataset.store];
+    const store = stores[button.dataset.store];
+    if (store.url) {
+      window.location.assign(store.url);
+      return;
+    }
+    storeStatus.textContent = store.unavailable;
   });
 });
 
