@@ -47,6 +47,11 @@ document.querySelectorAll('a[href="#compra-direta"]').forEach(link => {
 });
 
 const storeStatus = document.querySelector('#disponibilidade-lojas');
+if (['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname)) {
+  document.querySelectorAll('[data-preview-installments]').forEach(element => {
+    element.hidden = false;
+  });
+}
 const storeMessages = {
   'google-play': 'O alistamento pela Google Play ainda não está aberto ao público.',
   'app-store': 'O BETHEBOSS ainda não está disponível na App Store.',
