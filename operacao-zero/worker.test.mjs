@@ -89,3 +89,30 @@ test('private rollout keeps the admin shell available and the public acquisition
   assert.equal((await get('/api/zero/config')).status,503);
   assert.equal(await (await get('/')).text(),'page ');
 });
+
+test('rejected credentials explain which password to use without exposing Auth details',async t=>{
+  const calls=t.mock.method(globalThis,'fetch',async url=>{
+    assert.match(url,/\/auth\/v1\/token\?grant_type=password$/);
+    return Response.json({error_code:'invalid_credentials',msg:'internal-fixture'}, {status:400});
+  });
+  const response=await post('auth/login',{email:application.email,password:'isolated-password-fixture'});
+  assert.equal(response.status,400);
+  assert.equal(response.headers.get('Set-Cookie'),null);
+  const payload=await response.json();
+  assert.match(payload.error,/mesmos dados com que você entra no aplicativo/);
+  assert.doesNotMatch(JSON.stringify(payload),/invalid_credentials|internal-fixture/);
+  assert.equal(calls.mock.callCount(),1);
+});
+
+test('an incorrect TOTP code gives retry guidance and never issues an elevated session',async t=>{
+  t.mock.method(globalThis,'fetch',async url=>{
+    if(url.endsWith('btb_zero_admin_identity')) return Response.json(true);
+    if(url.endsWith('/challenge')) return Response.json({id});
+    assert.match(url,/\/verify$/);
+    return Response.json({error_code:'mfa_verification_failed',msg:'internal-fixture'},{status:422});
+  });
+  const response=await post('auth/verify',{factor:id,code:'111111'},{cookie:'btb_zero_session=jwt-fixture'});
+  assert.equal(response.status,422);
+  assert.equal(response.headers.get('Set-Cookie'),null);
+  assert.match((await response.json()).error,/Código incorreto/);
+});

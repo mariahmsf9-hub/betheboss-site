@@ -14,6 +14,33 @@ function sessionResponse(body,token,local) {
   return response;
 }
 
+function authFailureMessage(path,code) {
+  switch(code) {
+    case 'invalid_credentials':
+      return 'E-mail ou senha do BETHEBOSS não conferem. Use os mesmos dados com que você entra no aplicativo.';
+    case 'email_not_confirmed':
+      return 'Confirme o e-mail da conta BETHEBOSS antes de acessar a Central.';
+    case 'user_banned':
+      return 'O acesso com esta conta está indisponível. Entre em contato com o suporte.';
+    case 'mfa_verification_failed':
+      return 'Código incorreto. Informe o código de seis dígitos exibido agora no seu aplicativo autenticador.';
+    case 'mfa_challenge_expired':
+      return 'O código expirou. Informe o novo código do autenticador e tente novamente.';
+    case 'mfa_factor_not_found':
+    case 'session_not_found':
+    case 'bad_jwt':
+      return 'Sua verificação terminou. Recarregue a página e entre novamente.';
+    case 'mfa_ip_address_mismatch':
+      return 'Use a mesma conexão do início ao fim da verificação. Recarregue a página e entre novamente.';
+    case 'mfa_factor_name_conflict':
+    case 'too_many_enrolled_mfa_factors':
+      return 'Não foi possível configurar um novo autenticador. Se você já iniciou a configuração, fale com o suporte.';
+    default:
+      return path.includes('/factors') ? 'A verificação em duas etapas está indisponível. Tente novamente em instantes.' :
+        'O login da Central está indisponível. Tente novamente em instantes.';
+  }
+}
+
 async function backend(env, path, body, bearer, method='POST') {
   const key = bearer ? env.BTB_ZERO_PUBLIC_KEY : env.BTB_ZERO_SERVER_KEY;
   if (!key) throw error(503,'Serviço ainda indisponível.');
@@ -24,8 +51,14 @@ async function backend(env, path, body, bearer, method='POST') {
     signal:AbortSignal.timeout(12000),
   });
   if (!response.ok) {
-    const status = [400,401,403,429].includes(response.status) ? response.status : 503;
-    throw error(status, status===429 ? 'Aguarde alguns minutos e tente novamente.' :
+    const authPath = path.startsWith('/auth/v1/');
+    const status = [400,401,403,429].includes(response.status) || (authPath && response.status===422) ? response.status : 503;
+    if (status===429) throw error(status,'Aguarde alguns minutos e tente novamente.');
+    if (authPath) {
+      const details=await response.json().catch(()=>null);
+      throw error(status,authFailureMessage(path,details?.error_code ?? details?.code));
+    }
+    throw error(status,
       status===403 ? 'Operação indisponível ou acesso não autorizado.' : 'Não foi possível concluir a operação.');
   }
   const payload = await response.text();
