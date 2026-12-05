@@ -46,6 +46,20 @@ document.querySelectorAll('a[href="#canais"], a[href="#compra-direta"]').forEach
   });
 });
 
+const floatingOffer = document.querySelector('.offer-floating');
+if (floatingOffer && 'IntersectionObserver' in window) {
+  const observed = document.querySelectorAll('.offer-cta:not(.offer-floating), .pass-commercial, .footer');
+  const visible = new Set();
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    });
+    floatingOffer.hidden = visible.size > 0;
+  });
+  observed.forEach(element => observer.observe(element));
+}
+
 const container = document.querySelector('#trailer-player');
 const sound = document.querySelector('#trailer-sound');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
