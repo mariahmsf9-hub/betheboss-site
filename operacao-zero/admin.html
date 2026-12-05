@@ -17,7 +17,13 @@
       <form id="entrar" method="post">
         <label class="field">E-mail administrativo <input type="email" name="email" required autocomplete="username"></label>
         <label class="field">Senha <input type="password" name="password" required autocomplete="current-password"></label>
+        <a id="forgot-password" href="#recuperar-senha">Esqueci minha senha</a>
         <button class="action">Entrar</button>
+      </form>
+      <form id="recuperar-senha" method="post" hidden>
+        <label class="field">E-mail da conta BETHEBOSS <input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+        <button class="action">Enviar link de recuperação</button>
+        <a id="back-to-login" href="#entrar">Voltar para entrar</a>
       </form>
       <form id="mfa" method="post" hidden>
         <p id="mfa-info">Informe o código de seis dígitos do autenticador.</p>

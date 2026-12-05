@@ -116,3 +116,24 @@ test('an incorrect TOTP code gives retry guidance and never issues an elevated s
   assert.equal(response.headers.get('Set-Cookie'),null);
   assert.match((await response.json()).error,/Código incorreto/);
 });
+
+test('recovery uses the fixed official destination and never exposes provider results or issues a session',async t=>{
+  const responses=[200,400,429,500];
+  const sent=t.mock.method(globalThis,'fetch',async (url,options)=>{
+    assert.equal(String(url),env.BTB_ZERO_URL+'/auth/v1/recover?redirect_to='+encodeURIComponent(host+'/auth/recuperacao'));
+    assert.deepEqual(JSON.parse(options.body),{email:application.email});
+    assert.equal(options.headers.apikey,env.BTB_ZERO_PUBLIC_KEY);
+    assert.equal(options.redirect,'error');
+    return Response.json({message:'private-provider-detail'}, {status:responses.shift()});
+  });
+  for(let result=0;result<4;result++){
+    const response=await post('auth/recover',{email:application.email.toUpperCase(),redirect_to:'https://example.invalid'});
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('Set-Cookie'),null);
+    assert.deepEqual(await response.json(),{ok:true});
+  }
+  assert.equal((await post('auth/recover',{email:'invalid'})).status,400);
+  assert.equal((await post('auth/recover',{email:application.email},{origin:'https://example.invalid'})).status,403);
+  assert.equal((await post('overview',{period:'today'})).status,401);
+  assert.equal(sent.mock.callCount(),4);
+});

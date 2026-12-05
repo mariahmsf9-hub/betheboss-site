@@ -21,6 +21,7 @@ function signOut() {
   for (const id of ['metrics','requests','recent']) $(id).replaceChildren();
   $('access').hidden=false; $('entrar').hidden=false; $('mfa').hidden=true; $('dashboard').hidden=true;
   $('mfa-secret').textContent=''; $('mfa-secret').hidden=true; $('mfa-info').textContent='Informe o código de seis dígitos do autenticador.';
+  $('recuperar-senha').hidden=true; $('recuperar-senha').reset();
   $('manual').reset(); $('export').reset(); $('mfa').reset(); $('entrar').reset();
 }
 function formHandler(id,handler) {
@@ -33,6 +34,26 @@ function formHandler(id,handler) {
     finally {button.disabled=false;}
   });
 }
+$('forgot-password').addEventListener('click',event=>{
+  event.preventDefault();
+  const login=$('entrar'), recovery=$('recuperar-senha');
+  if (login.querySelector('button').disabled) return;
+  recovery.elements.email.value=login.elements.email.value;
+  login.elements.password.value='';
+  login.hidden=true; recovery.hidden=false; info('');
+  recovery.elements.email.focus();
+});
+$('back-to-login').addEventListener('click',event=>{
+  event.preventDefault();
+  const recovery=$('recuperar-senha');
+  if (recovery.querySelector('button').disabled) return;
+  recovery.hidden=true; $('entrar').hidden=false;
+  $('entrar').elements.email.focus();
+});
+formHandler('recuperar-senha',async fields=>{
+  await call('auth/recover',Object.fromEntries(fields));
+  info('Se o endereço puder receber a recuperação, enviaremos um link. Aguarde alguns minutos e confira também a pasta de spam.');
+});
 formHandler('entrar',async fields=>{
   try {
     const session=await (await call('auth/login',Object.fromEntries(fields))).json();

@@ -17,10 +17,12 @@
       <p id="status" role="status" aria-live="polite">Verificando o formato do link…</p>
       <button id="verify" type="button" hidden>Confirmar</button>
       <form id="password-form" hidden>
-        <label>Nova senha<input type="password" name="password" autocomplete="new-password" required minlength="6"></label>
+        <p id="password-rules" hidden></p>
+        <label>Nova senha<input type="password" name="password" aria-describedby="password-rules" autocomplete="new-password" required minlength="6"></label>
         <label>Confirme a nova senha<input type="password" name="confirmation" autocomplete="new-password" required minlength="6"></label>
         <button type="submit">Salvar senha</button>
       </form>
+      <a id="return-admin" href="/admin" hidden>Voltar à Central de Comando</a>
       <a id="return" hidden>Abrir o aplicativo</a>
       <p id="app-help" hidden>Se o aplicativo já estiver instalado, abra o BETHEBOSS e entre com seu e-mail e senha.</p>
       <noscript>Ative o JavaScript para continuar. Você pode solicitar outro link no aplicativo.</noscript>

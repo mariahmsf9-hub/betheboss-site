@@ -68,6 +68,28 @@ const rpc = (env,name,body,bearer) => backend(env,'/rest/v1/rpc/btb_zero_'+name,
 const auth = (env,path,body,token,method) => backend(env,'/auth/v1/'+path,body,
   'Bearer '+(token || env.BTB_ZERO_PUBLIC_KEY),method);
 const emailOf = data => String(data ?? '').trim().toLowerCase();
+async function requestRecovery(env,data) {
+  const email=emailOf(data.email);
+  if (email.length>254 || !emailPattern.test(email)) throw error(400,'Informe um e-mail válido.');
+  const unavailable='O serviço de recuperação está temporariamente indisponível. Tente novamente em instantes.';
+  const key=env.BTB_ZERO_PUBLIC_KEY;
+  if (!key) throw error(503,unavailable);
+  const url=new URL('/auth/v1/recover',env.BTB_ZERO_URL);
+  const site=env.BTB_ZERO_URL===production ? 'bethebossapp.com.br' : env.BTB_ZERO_HOST;
+  url.searchParams.set('redirect_to','https://'+site+'/auth/recuperacao');
+  try {
+    const response=await fetch(url,{
+      method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},
+      body:JSON.stringify({email}),redirect:'error',signal:AbortSignal.timeout(12000),
+    });
+    // Provider mail failures and per-address limits can depend on whether an account exists.
+    await response.body?.cancel().catch(()=>{});
+  } catch {
+    throw error(503,unavailable);
+  }
+  return json({ok:true});
+}
+
 const instagramOf = data => String(data ?? '').trim().replace(/^@/,'').toLowerCase();
 
 export function playCsv(existing, approved, newList) {
@@ -199,6 +221,7 @@ export async function handleZero(request,env,url) {
     const cookie=request.headers.get('Cookie')?.match(/(?:^|;\s*)btb_zero_session=([A-Za-z0-9._-]+)/)?.[1];
     const bearer=cookie ? 'Bearer '+cookie : '';
     if (route==='auth/logout') return sessionResponse({ok:true},'',local);
+    if (route==='auth/recover') return await requestRecovery(env,data);
     if (route==='auth/login') return await operatorAuth(env,'login',data,bearer,local);
     if (!/^Bearer [A-Za-z0-9._-]+$/.test(bearer)) throw error(401,'Entre para continuar.');
     if (route.startsWith('auth/')) return await operatorAuth(env,route.slice(5),data,bearer,local);

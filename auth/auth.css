@@ -23,3 +23,5 @@ button, #return { display: block; border: 1px solid #cca65b; background: #cca65b
 button:disabled { opacity: .7; }
 :focus-visible { outline: 2px solid #f2d38a; outline-offset: 4px; }
 #return + p { margin: 1rem 0 0; }
+
+#return-admin { display: block; margin: 1rem 0; color: #f2d38a; }

@@ -9,6 +9,10 @@ const flow = flows[location.pathname];
 const status = document.querySelector('#status');
 const verify = document.querySelector('#verify');
 const form = document.querySelector('#password-form');
+const recovery = flow?.type === 'recovery';
+const passwordRules = document.querySelector('#password-rules');
+const specialCharacters = new Set("!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~");
+const requirements = 'Use pelo menos 8 caracteres, incluindo uma letra minúscula, uma maiúscula, um número e um caractere especial, como ! ou @.';
 const returnLink = document.querySelector('#return');
 const help = document.querySelector('#app-help');
 
@@ -37,6 +41,7 @@ function appHelp() {
 
 function expired() {
   message('Este link expirou, já foi utilizado ou é inválido. Solicite um link novo no aplicativo ou com quem enviou o convite.');
+  if (recovery) document.querySelector('#return-admin').hidden = false;
   appHelp();
 }
 
@@ -82,7 +87,13 @@ async function checkProof() {
       return;
     }
     if (flow.password) {
-      message('Link aceito. Defina sua nova senha para entrar pelo aplicativo.');
+      message(recovery ? 'Link aceito. Defina sua nova senha.' : 'Link aceito. Defina sua nova senha para entrar pelo aplicativo.');
+      if (recovery) {
+        passwordRules.textContent = requirements;
+        passwordRules.hidden = false;
+        form.elements.password.minLength = 8;
+        form.elements.confirmation.minLength = 8;
+      }
       form.hidden = false;
       form.elements.password.focus();
       return;
@@ -108,6 +119,13 @@ async function savePassword(event) {
     message('As senhas precisam ser iguais.');
     return;
   }
+  if (recovery && (password.length < 8 || !/[a-z]/.test(password) ||
+      !/[A-Z]/.test(password) || !/[0-9]/.test(password) ||
+      ![...password].some(character => specialCharacters.has(character)))) {
+    message(requirements);
+    form.elements.password.focus();
+    return;
+  }
   form.reset();
   button.disabled = true;
   message('Salvando a nova senha…');
@@ -116,8 +134,17 @@ async function savePassword(event) {
     if (response.ok && typeof data.id === 'string') {
       form.hidden = true;
       endSession();
-      message('Senha salva. Abra o aplicativo e entre com a nova senha.');
+      if (recovery) {
+        document.querySelector('#return-admin').hidden = false;
+        message('Senha salva. Entre com a nova senha. Na Central de Comando, o código do autenticador continua obrigatório.');
+      } else {
+        message('Senha salva. Abra o aplicativo e entre com a nova senha.');
+      }
       appHelp();
+    } else if (recovery && (data.error_code ?? data.code) === 'same_password') {
+      message('Escolha uma senha diferente da anterior.');
+    } else if (recovery && (data.error_code ?? data.code) === 'weak_password') {
+      message('Escolha outra senha forte. ' + requirements);
     } else if (response.status === 401 || response.status === 403) {
       endSession();
       form.hidden = true;

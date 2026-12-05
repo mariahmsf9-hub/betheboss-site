@@ -24,3 +24,5 @@ details form{margin-top:.8rem;max-width:36rem}
 #mfa-secret{word-break:break-all;color:var(--light)}
 #recent{padding-inline-start:1.3rem;overflow-wrap:anywhere}
 .masthead a{font-size:.9rem}
+
+#forgot-password,#back-to-login{color:#f2d38a;justify-self:start}
