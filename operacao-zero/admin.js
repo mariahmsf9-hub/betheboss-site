@@ -167,7 +167,11 @@ function renderRequest(item) {
   selection.type='checkbox'; selection.value=item.id; selection.setAttribute('aria-label','Selecionar '+item.email);
   row.insertCell().append(selection);
   const recruit=row.insertCell();
-  recruit.append(item.email);
+  const identity=document.createElement('div');
+  identity.className='recruit-identity';
+  const email=document.createElement('span');
+  email.textContent=item.email;
+  identity.append(email);
   const instagram=(item.instagram ?? '').trim().replace(/^@/,'');
   const contact=document.createElement('div');
   contact.className='recruit-contact';
@@ -184,7 +188,7 @@ function renderRequest(item) {
   }
   if (item.allowed && item.approved_at && item.play_at) {
     const copy=document.createElement('button');
-    copy.type='button'; copy.textContent='Copiar mensagem de autorização';
+    copy.type='button'; copy.textContent='Copiar mensagem';
     copy.addEventListener('click',async()=>{
       try {
         await navigator.clipboard.writeText(authorizationMessage);
@@ -195,17 +199,25 @@ function renderRequest(item) {
     });
     contact.append(copy);
   }
-  recruit.append(contact);
+  identity.append(contact);
+  recruit.append(identity);
   const request=row.insertCell();
   request.textContent=format(item.created_at)+(item.origin==='site' ? ' · Site' : ' · Instagram (manual)');
   if (item.attribution) {
+    const details=document.createElement('details');
+    details.className='request-attribution';
+    const summary=document.createElement('summary');
+    summary.textContent='UTMs';
+    summary.setAttribute('aria-label','Origem e campanha');
+    details.append(summary);
     const fields=[['utm_source','Origem'],['utm_medium','Meio'],['utm_campaign','Campanha'],['utm_content','Conteúdo'],['utm_term','Termo']];
     for (const [key,label] of fields) {
       if (!item.attribution[key]) continue;
       const line=document.createElement('div');
       line.textContent=label+' · '+item.attribution[key];
-      request.append(line);
+      details.append(line);
     }
+    request.append(details);
   }
   row.insertCell().textContent=item.allowed ? 'Autorizado' : 'Pendente';
   row.insertCell().textContent=item.play_at ? 'Confirmado' : 'Pendente';

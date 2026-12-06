@@ -33,3 +33,21 @@ details form{margin-top:.8rem;max-width:36rem}
 .masthead a{font-size:.9rem}
 
 #forgot-password,#back-to-login{color:#f2d38a;justify-self:start}
+
+@media (min-width: 900px) {
+  .admin{width:95%}
+}
+#recruit-requests{padding:clamp(.75rem,1.25vw,1rem)}
+.requests-table{font-size:13px;line-height:1.35}
+.requests-table th,.requests-table td{padding:.35rem .42rem;vertical-align:middle;white-space:nowrap;overflow-wrap:normal}
+.requests-table th:first-child,.requests-table td:first-child{text-align:center}
+.requests-table td:first-child input{vertical-align:middle}
+.recruit-identity,.recruit-contact{display:flex;align-items:center;gap:.45rem}
+.recruit-contact{flex-wrap:nowrap;margin:0}
+#recruit-requests button:not(.action),.recruit-contact .open-instagram{min-height:30px;padding:.25rem .45rem;font-size:13px}
+.request-attribution{display:inline-block;margin-inline-start:.55rem;border:0;padding:0;vertical-align:middle}
+.request-attribution summary{min-height:0}
+.request-attribution div{white-space:normal;overflow-wrap:anywhere}
+@media (max-width: 700px), (pointer: coarse) {
+  #recruit-requests button:not(.action),.recruit-contact .open-instagram{min-height:44px}
+}
