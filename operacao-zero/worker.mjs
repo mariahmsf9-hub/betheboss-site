@@ -143,7 +143,6 @@ async function clientKey(request,env,local) {
 
 async function submit(request,env,local,data,kind) {
   if (!uuidPattern.test(data.session)) throw error(400,'Sessão inválida.');
-  let fields={};
   if (kind==='request') {
     if (data.website) return json({ok:true});
     const email=emailOf(data.email), instagram=instagramOf(data.instagram);
@@ -151,10 +150,20 @@ async function submit(request,env,local,data,kind) {
     if (!emailPattern.test(email) || email.length>254 ||
         data.adult!==true || data.privacy!==true) throw error(400,'Confira os campos e as confirmações.');
     if (local && !email.endsWith('@example.invalid')) throw error(400,'Na prévia, use um e-mail fictício @example.invalid.');
-    fields={p_email:email,p_instagram:instagram,p_adult:true,p_privacy:true};
+    const attribution={};
+    if (data.marketing_consent===true && data.attribution && typeof data.attribution==='object') {
+      for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) {
+        const value=data.attribution[key];
+        if (typeof value==='string' && /^[A-Za-z0-9_.-]{1,96}$/.test(value)) attribution[key]=value;
+      }
+    }
+    const registered=await rpc(env,'register',{p_client:await clientKey(request,env,local),p_session:data.session,
+      p_email:email,p_instagram:instagram,p_adult:true,p_privacy:true,p_attribution:attribution});
+    if (!registered?.accepted) throw error(429,'Limite temporário. Tente mais tarde.');
+    return json({ok:true,created:registered.created===true});
   }
   if (!await rpc(env,'public',{p_kind:kind,p_client:await clientKey(request,env,local),
-    p_session:data.session,...fields})) throw error(429,'Limite temporário. Tente mais tarde.');
+    p_session:data.session})) throw error(429,'Limite temporário. Tente mais tarde.');
   return json({ok:true});
 }
 
@@ -256,7 +265,15 @@ export async function handleZero(request,env,url) {
     if (route==='auth/login') return await operatorAuth(env,'login',data,bearer,local);
     if (!/^Bearer [A-Za-z0-9._-]+$/.test(bearer)) throw error(401,'Entre para continuar.');
     if (route.startsWith('auth/')) return await operatorAuth(env,route.slice(5),data,bearer,local);
-    if (route==='overview') return json(await rpc(env,'overview',{p_period:data.period,p_before:data.before||null},bearer));
+    if (route==='overview') {
+      const overview=await rpc(env,'overview',{p_period:data.period,p_before:data.before||null},bearer);
+      try {
+        const tracking=await rpc(env,'campaigns',{p_period:data.period,p_ids:overview.applications.map(item=>item.id)},bearer);
+        for (const item of overview.applications) item.attribution=tracking.attribution[item.id] ?? null;
+        overview.campaigns=tracking.campaigns;
+      } catch { overview.campaigns=null; }
+      return json(overview);
+    }
     if (route==='send') return await sendAuthorization(env,bearer,data.id,local);
     if (route==='export') {
       const addresses=await rpc(env,'manage',{p_action:'export'},bearer);

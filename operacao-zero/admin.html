@@ -54,6 +54,14 @@
         <button type="button" id="refresh">Atualizar</button><button type="button" id="logout">Sair da Central</button>
       </div>
       <p class="hint" id="synced"></p>
+      <details class="admin-panel" id="campaign-report">
+        <summary>Conversões por campanha</summary>
+        <p class="hint">Os totais seguem a data da solicitação no período selecionado. Apenas contas criadas depois do pedido entram nas etapas de cadastro, confirmação, avaliação e missões.</p>
+        <p id="campaign-status" role="status"></p>
+        <div class="table-scroll" id="campaign-table" hidden>
+          <table><thead><tr><th scope="col">Campanha</th><th scope="col">Origem e meio</th><th scope="col">Solicitações únicas</th><th scope="col">Autorizados</th><th scope="col">Contas criadas</th><th scope="col">E-mails confirmados</th><th scope="col">Avaliações concluídas</th><th scope="col">Jogadores com missões</th></tr></thead><tbody id="campaigns"></tbody></table>
+        </div>
+      </details>
       <dl class="metrics" id="metrics" aria-label="Indicadores"></dl>
       <section class="admin-panel">
         <h2>Solicitações e autorizações</h2>

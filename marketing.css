@@ -1,0 +1,6 @@
+.marketing-choice{padding:14px clamp(16px,4vw,40px);background:#172219;color:#F2F2ED;border-bottom:1px solid #CCA65B;font:16px/1.45 system-ui,sans-serif}
+.marketing-choice p{margin:.35rem 0 .6rem}
+.marketing-choice a{color:#F2D38A;text-decoration:underline}
+.marketing-choice button,.marketing-settings{font:inherit;color:#F2D38A;background:#080D0A;border:1px solid #CCA65B;border-radius:4px;padding:.42em .75em;min-height:44px;cursor:pointer}
+.marketing-choice button:focus-visible,.marketing-settings:focus-visible{outline:2px solid #F2D38A;outline-offset:3px}
+.marketing-choice[hidden]{display:none}

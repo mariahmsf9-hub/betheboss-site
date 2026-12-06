@@ -51,6 +51,7 @@ export default {
       headers.delete('ETag');
       return new Response(page,{status:response.status,headers});
     }
+    if (path==='/') headers.set('Referrer-Policy', 'no-referrer');
     if (legal.has(path)) {
       headers.set('Referrer-Policy', 'no-referrer');
       headers.set('Content-Security-Policy', "default-src 'self'; connect-src 'self' https://geibmkgqhjrzuarfvlzu.supabase.co; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
@@ -59,7 +60,13 @@ export default {
       headers.set('Cache-Control','no-store');
       headers.set('X-Robots-Tag','noindex, nofollow');
       headers.set('Referrer-Policy','no-referrer');
-      headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'"+(path==='/admin' ? ' data:' : '')+"; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
+      const marketing=path==='/alistamento';
+      const scriptSources=marketing ? ' https://connect.facebook.net' : '';
+      const pixelEndpoints=marketing ? ' https://www.facebook.com https://connect.facebook.net' : '';
+      const qr=path==='/admin' ? ' data:' : '';
+      headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self'"+scriptSources+
+        "; connect-src 'self'"+pixelEndpoints+"; img-src 'self'"+qr+pixelEndpoints+
+        "; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
     }
     return new Response(response.body, {status: response.status, headers});
   },

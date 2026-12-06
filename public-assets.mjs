@@ -1,7 +1,7 @@
 const ranks = ['Recruta','Soldado','Cabo','3º Sargento','2º Sargento','1º Sargento','Subtenente','Tenente','BOSS'];
 
 export const landingAssets = [
-  'index.html', 'premium.css', 'premium.js',
+  'index.html', 'premium.css', 'premium.js', 'marketing.js', 'marketing.css',
   'comercial-media/logo-oficial.png',
   'comercial-media/missoes.jpg',
   ...[

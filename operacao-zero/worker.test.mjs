@@ -24,14 +24,17 @@ function post(path,data,{origin=host,cookie=''}={}) {
 
 test('hosted form works without a challenge and keeps origin, server validation and rate limits',async t=>{
   const intercepted=t.mock.method(globalThis,'fetch',async (url,options)=>{
-    assert.match(url,/\/rest\/v1\/rpc\/btb_zero_public$/);
+    assert.match(url,/\/rest\/v1\/rpc\/btb_zero_register$/);
     const data=JSON.parse(options.body);
     assert.equal(data.p_email,application.email);
     assert.equal(data.p_instagram,'tester.demo');
     assert.match(data.p_client,/^[0-9a-f]{64}$/);
-    return Response.json(intercepted.mock.callCount()===0);
+    const first=intercepted.mock.callCount()===0;
+    return Response.json({accepted:first,created:first});
   });
-  assert.equal((await post('request',{...application,instagram:'  @Tester.DEMO  '})).status,200);
+  const registered=await post('request',{...application,instagram:'  @Tester.DEMO  '});
+  assert.equal(registered.status,200);
+  assert.equal((await registered.json()).created,true);
   for (const instagram of ['', '..', 'tester..demo', 'demo.', '@@demo', 'https://instagram.com/demo', 'a'.repeat(31)]) {
     assert.equal((await post('request',{...application,instagram})).status,400);
   }
@@ -191,4 +194,20 @@ test('an expired MFA challenge directs the operator to the next code without ele
   const response=await post('auth/verify',{factor:id,code:'123456'},{cookie:'btb_zero_session=jwt-fixture'});
   assert.equal(response.headers.get('Set-Cookie'),null);
   assert.match((await response.json()).error,/código expirou/);
+});
+
+test('marketing attribution is gated by consent and duplicates are reported as uncreated',async t=>{
+  const accepted=[];
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    assert.match(url,/btb_zero_register$/);
+    accepted.push(JSON.parse(options.body).p_attribution);
+    return Response.json({accepted:true,created:accepted.length===1});
+  });
+  const attribution={utm_campaign:'military_anime_001',utm_content:'despertar',utm_term:'a@example.invalid',foo:'other'};
+  const first=await post('request',{...application,marketing_consent:true,attribution});
+  const repeated=await post('request',{...application,marketing_consent:true,attribution:{utm_source:'different'}});
+  await post('request',{...application,marketing_consent:false,attribution});
+  assert.equal((await first.json()).created,true);
+  assert.equal((await repeated.json()).created,false);
+  assert.deepEqual(accepted,[{utm_campaign:'military_anime_001',utm_content:'despertar'},{utm_source:'different'},{}]);
 });

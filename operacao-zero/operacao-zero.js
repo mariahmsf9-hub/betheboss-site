@@ -64,9 +64,11 @@ form.addEventListener('submit', async event => {
   confirmation.textContent='Registrando solicitação…';
   try {
     const result=await record('request',{email:fields.get('email'),instagram:fields.get('instagram'),
-      adult:fields.has('adult'),privacy:fields.has('privacy'),website:fields.get('website')});
+      adult:fields.has('adult'),privacy:fields.has('privacy'),website:fields.get('website'),
+      ...window.btbMarketing?.registration()});
     const data=await result.json();
     if (!result.ok) throw new Error(data.error);
+    if (data.created===true) window.btbMarketing?.lead();
     form.reset();
     confirmation.textContent=preview ? 'Solicitação de teste registrada em homologação.' :
       'Solicitação recebida. Se aprovada, você poderá receber a autorização por e-mail ou Instagram.';

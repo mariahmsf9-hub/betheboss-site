@@ -29,7 +29,7 @@ async function call(route,data) {
 }
 function signOut() {
   signedIn=false; factor=''; before=null; next=null; sessionRevision++;
-  for (const id of ['metrics','requests','recent']) $(id).replaceChildren();
+  for (const id of ['metrics','requests','recent','campaigns']) $(id).replaceChildren();
   $('access').hidden=false; $('entrar').hidden=false; $('mfa').hidden=true; $('dashboard').hidden=true;
   clearEnrollment(); $('mfa-setup').hidden=true;
   $('mfa-info').textContent='Informe o código de seis dígitos do autenticador.';
@@ -133,6 +133,18 @@ function render(data) {
     title.textContent=label; value.textContent=number.format(data[key]); card.append(title,value); return card;
   });
   $('metrics').replaceChildren(...cards);
+  const campaigns=data.campaigns ?? [];
+  $('campaigns').replaceChildren(...campaigns.map(campaign=>{
+    const row=document.createElement('tr');
+    for (const value of [campaign.campaign ?? 'Sem campanha', [campaign.source,campaign.medium].filter(Boolean).join(' · ') || '—',
+      campaign.requests,campaign.authorized,campaign.created,campaign.confirmed,campaign.assessed,campaign.players]) {
+      row.insertCell().textContent=typeof value==='number' ? number.format(value) : value;
+    }
+    return row;
+  }));
+  $('campaign-table').hidden=!campaigns.length;
+  $('campaign-status').textContent=data.campaigns==null ? 'Indicadores de campanha indisponíveis no momento.' :
+    campaigns.length ? '' : 'Nenhuma solicitação atribuída a campanhas neste período.';
   const rows=data.applications.slice(0,100);
   next=data.applications.length>100 ? rows.at(-1).created_at : null;
   $('next').hidden=!next;
@@ -184,7 +196,17 @@ function renderRequest(item) {
     contact.append(copy);
   }
   recruit.append(contact);
-  row.insertCell().textContent=format(item.created_at)+(item.origin==='site' ? ' · Site' : ' · Instagram (manual)');
+  const request=row.insertCell();
+  request.textContent=format(item.created_at)+(item.origin==='site' ? ' · Site' : ' · Instagram (manual)');
+  if (item.attribution) {
+    const fields=[['utm_source','Origem'],['utm_medium','Meio'],['utm_campaign','Campanha'],['utm_content','Conteúdo'],['utm_term','Termo']];
+    for (const [key,label] of fields) {
+      if (!item.attribution[key]) continue;
+      const line=document.createElement('div');
+      line.textContent=label+' · '+item.attribution[key];
+      request.append(line);
+    }
+  }
   row.insertCell().textContent=item.allowed ? 'Autorizado' : 'Pendente';
   row.insertCell().textContent=item.play_at ? 'Confirmado' : 'Pendente';
   const mail=row.insertCell();
