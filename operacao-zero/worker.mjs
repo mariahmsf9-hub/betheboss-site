@@ -91,7 +91,10 @@ async function requestRecovery(env,data) {
   return json({ok:true});
 }
 
-const instagramOf = data => String(data ?? '').trim().replace(/^@/,'').toLowerCase();
+function instagramOf(data) {
+  const username=typeof data==='string' ? data.trim().replace(/^@/,'') : '';
+  return username.length<=30 && /^[a-z0-9_]+(?:\.[a-z0-9_]+)*$/i.test(username) ? username.toLowerCase() : null;
+}
 
 export function playCsv(existing, approved, newList) {
   if (typeof existing !== 'string' || existing.length>600000) throw error(400,'Lista inválida.');
@@ -144,7 +147,8 @@ async function submit(request,env,local,data,kind) {
   if (kind==='request') {
     if (data.website) return json({ok:true});
     const email=emailOf(data.email), instagram=instagramOf(data.instagram);
-    if (!emailPattern.test(email) || email.length>254 || !/^[a-z0-9._]{1,30}$/.test(instagram) ||
+    if (!instagram) throw error(400,'Informe um usuário válido do Instagram, com até 30 caracteres. Use letras, números, pontos ou sublinhados, sem colar o link do perfil.');
+    if (!emailPattern.test(email) || email.length>254 ||
         data.adult!==true || data.privacy!==true) throw error(400,'Confira os campos e as confirmações.');
     if (local && !email.endsWith('@example.invalid')) throw error(400,'Na prévia, use um e-mail fictício @example.invalid.');
     fields={p_email:email,p_instagram:instagram,p_adult:true,p_privacy:true};
@@ -260,8 +264,12 @@ export async function handleZero(request,env,url) {
         'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="betheboss-play-testadores.csv"'}});
     }
     if (route==='manage' && ['approve','play','manual'].includes(data.action)) {
+      const instagram=instagramOf(data.instagram);
+      if (data.action==='manual' && String(data.instagram ?? '').trim() && !instagram) {
+        throw error(400,'Informe um usuário válido do Instagram ou deixe o campo em branco.');
+      }
       return json(await rpc(env,'manage',{p_action:data.action,p_ids:data.ids||[],
-        p_email:emailOf(data.email),p_instagram:instagramOf(data.instagram)},bearer));
+        p_email:emailOf(data.email),p_instagram:instagram ?? ''},bearer));
     }
     throw error(404,'Operação indisponível.');
   } catch (problem) {

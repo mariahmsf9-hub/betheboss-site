@@ -1,5 +1,16 @@
 const $ = id => document.getElementById(id);
 let signedIn=false, factor='', before=null, next=null, refreshing=false, sessionRevision=0;
+const authorizationMessage=[
+  'Recruta, seu alistamento no BETHEBOSS foi autorizado!',
+  '',
+  '1. Aceite a participação no teste fechado com a conta Google informada no alistamento:',
+  'https://play.google.com/apps/testing/com.betheboss.app',
+  '2. Instale o aplicativo pela Google Play.',
+  '3. Faça o cadastro no BETHEBOSS usando o e-mail autorizado.',
+  '',
+  'Sua evolução começa agora.',
+  'BE THE BOSS — Central de Comando',
+].join('\n');
 const checked = () => [...$('requests').querySelectorAll('input:checked')].map(input=>input.value);
 const info = message => {$('admin-status').textContent=message;};
 const dateTime = new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Bahia',dateStyle:'short',timeStyle:'short'});
@@ -143,7 +154,36 @@ function renderRequest(item) {
   const row=document.createElement('tr'), selection=document.createElement('input');
   selection.type='checkbox'; selection.value=item.id; selection.setAttribute('aria-label','Selecionar '+item.email);
   row.insertCell().append(selection);
-  row.insertCell().textContent=item.email+(item.instagram ? ' · @'+item.instagram : '');
+  const recruit=row.insertCell();
+  recruit.append(item.email);
+  const instagram=(item.instagram ?? '').trim().replace(/^@/,'');
+  const contact=document.createElement('div');
+  contact.className='recruit-contact';
+  if (instagram.length<=30 && /^[a-z0-9_]+(?:\.[a-z0-9_]+)*$/i.test(instagram)) {
+    const profile='https://www.instagram.com/'+instagram.toLowerCase()+'/';
+    for (const label of ['@'+instagram,'Abrir Instagram']) {
+      const link=document.createElement('a');
+      if (label==='Abrir Instagram') link.className='open-instagram';
+      link.href=profile; link.target='_blank'; link.rel='noopener noreferrer'; link.textContent=label;
+      contact.append(link);
+    }
+  } else {
+    contact.append(instagram ? '@'+instagram : 'Instagram não informado');
+  }
+  if (item.allowed && item.approved_at && item.play_at) {
+    const copy=document.createElement('button');
+    copy.type='button'; copy.textContent='Copiar mensagem de autorização';
+    copy.addEventListener('click',async()=>{
+      try {
+        await navigator.clipboard.writeText(authorizationMessage);
+        info('Mensagem copiada. Cole-a na conversa do recruta no Instagram.');
+      } catch {
+        info('Não foi possível copiar. Permita o acesso à área de transferência no navegador e tente de novo.');
+      }
+    });
+    contact.append(copy);
+  }
+  recruit.append(contact);
   row.insertCell().textContent=format(item.created_at)+(item.origin==='site' ? ' · Site' : ' · Instagram (manual)');
   row.insertCell().textContent=item.allowed ? 'Autorizado' : 'Pendente';
   row.insertCell().textContent=item.play_at ? 'Confirmado' : 'Pendente';

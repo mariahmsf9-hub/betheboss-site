@@ -27,10 +27,14 @@ test('hosted form works without a challenge and keeps origin, server validation 
     assert.match(url,/\/rest\/v1\/rpc\/btb_zero_public$/);
     const data=JSON.parse(options.body);
     assert.equal(data.p_email,application.email);
+    assert.equal(data.p_instagram,'tester.demo');
     assert.match(data.p_client,/^[0-9a-f]{64}$/);
     return Response.json(intercepted.mock.callCount()===0);
   });
-  assert.equal((await post('request',application)).status,200);
+  assert.equal((await post('request',{...application,instagram:'  @Tester.DEMO  '})).status,200);
+  for (const instagram of ['', '..', 'tester..demo', 'demo.', '@@demo', 'https://instagram.com/demo', 'a'.repeat(31)]) {
+    assert.equal((await post('request',{...application,instagram})).status,400);
+  }
   assert.equal((await post('request',application)).status,429);
   assert.equal((await post('request',{...application,adult:false})).status,400);
   assert.equal((await post('request',application,{origin:'https://example.invalid'})).status,403);

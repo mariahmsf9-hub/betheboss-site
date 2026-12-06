@@ -69,7 +69,7 @@ form.addEventListener('submit', async event => {
     if (!result.ok) throw new Error(data.error);
     form.reset();
     confirmation.textContent=preview ? 'Solicitação de teste registrada em homologação.' :
-      'Solicitação recebida. Se aprovada, a autorização será enviada por e-mail.';
+      'Solicitação recebida. Se aprovada, você poderá receber a autorização por e-mail ou Instagram.';
   } catch(error) {
     confirmation.textContent=error.message || 'Tente novamente.';
   } finally {

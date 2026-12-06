@@ -34,9 +34,10 @@
         <p class="hint" id="request-hint">A solicitação fica pendente de aprovação. Informe o Gmail da conta que você usa na Play Store para participar do teste fechado.</p>
         <form id="solicitacao" method="post" autocomplete="off">
           <label class="field" for="instagram">
-            Usuário no Instagram
-            <input id="instagram" name="instagram" type="text" required maxlength="31" pattern="@?[A-Za-z0-9._]{1,30}">
+            Usuário no Instagram (obrigatório no Beta)
+            <input id="instagram" name="instagram" type="text" required pattern="\s*@?[A-Za-z0-9._]{1,30}\s*" autocapitalize="none" spellcheck="false" aria-describedby="instagram-hint" title="Digite apenas o nome de usuário, com ou sem @.">
           </label>
+          <p class="hint" id="instagram-hint">Usamos seu @ para falar com você sobre a solicitação e avisar quando o acesso ao teste fechado for liberado.</p>
           <label class="field" for="email">
             E-mail da conta usada na Play Store
             <input id="email" name="email" type="email" required maxlength="254" autocomplete="email">
