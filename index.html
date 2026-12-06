@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080D0A">
-  <meta name="description" content="Treine com missões, acompanhe sua evolução e avance de Recruta a BOSS. Conheça o Passe Operacional Anual do BETHEBOSS.">
+  <meta name="description" content="Treine com missões, acompanhe sua evolução e avance de Recruta a BOSS. Solicite uma das 50 vagas do Beta do BETHEBOSS e experimente 30 dias grátis.">
   <title>BETHEBOSS | Seu treino. Sua missão.</title>
   <link rel="icon" type="image/png" href="comercial-media/logo-oficial.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/marketing.css">
   <script src="/marketing.js" defer></script>
   <script src="premium.js" defer></script>
+  <script src="/operacao-zero/operacao-zero.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -33,16 +34,48 @@
           <h1 id="hero-title">E SE CADA TREINO SEU FOSSE UMA <span>MISSÃO</span>?</h1>
           <p class="lead">O BETHEBOSS transforma seus treinos comuns em operações inspiradas no universo militar. Cumpra missões, conquiste patentes, supere seus resultados e dispute seu lugar entre os melhores.</p>
           <div class="actions">
-            <a class="button offer-cta" href="#passe">QUERO O PREÇO PROMOCIONAL DE LANÇAMENTO!</a>
+            <!-- beta-cta:start --><a class="button offer-cta" href="#alistamento">QUERO PARTICIPAR DO BETA</a><!-- beta-cta:end -->
             <a class="button outline" href="#trailer">ASSISTIR AO TRAILER</a>
           </div>
-          <!-- operacao-zero:start --><p class="subnote"><a class="text-link" href="/alistamento">OPERAÇÃO ZERO — ALISTAMENTO DOS FUNDADORES</a></p><!-- operacao-zero:end -->
+
         </div>
         <div class="hero-visual">
           <img class="hero-operator" src="comercial-media/v2/01-hero.webp" alt="Operador BETHEBOSS ao lado da tela do aplicativo" width="1122" height="1402" fetchpriority="high">
         </div>
       </div>
     </section>
+    <!-- operacao-zero:start -->
+    <section class="section wrap beta-section" id="alistamento" aria-labelledby="beta-title" tabindex="-1">
+      <div class="beta-copy">
+        <p class="eyebrow">OPERAÇÃO ZERO</p>
+        <h2 id="beta-title">50 VAGAS PARA O BETA</h2>
+        <p class="beta-lead">30 dias de acesso gratuito</p>
+        <p>Teste o BETHEBOSS e descubra como transformar seu treino em missão.</p>
+        <ul class="beta-benefits"><li>Sem cartão de crédito</li><li>Sem cobrança automática</li><li>Sem compromisso financeiro</li></ul>
+        <p>As vagas são preenchidas quando os pedidos são aprovados.</p>
+      </div>
+      <div class="beta-panel">
+        <h3>Solicitar alistamento</h3>
+        <p id="preview-label" hidden>Ambiente de homologação</p>
+        <p id="request-hint">Informe o e-mail da conta Google que você usa na Play Store.</p>
+        <form id="solicitacao" method="post">
+          <label for="full-name">Nome completo</label>
+          <input id="full-name" name="full_name" type="text" required minlength="2" maxlength="120" autocomplete="name">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" required maxlength="254" autocomplete="email" aria-describedby="request-hint">
+          <label for="instagram">Usuário no Instagram</label>
+          <input id="instagram" name="instagram" type="text" required maxlength="35" pattern="\s*@?[A-Za-z0-9._]{1,30}\s*" autocapitalize="none" spellcheck="false" aria-describedby="instagram-hint">
+          <p id="instagram-hint">Podemos avisar você por Direct sobre a autorização.</p>
+          <label class="beta-check"><input name="adult" type="checkbox" required><span>Confirmo que tenho 18 anos completos ou mais.</span></label>
+          <label class="beta-check"><input name="privacy" type="checkbox" required><span>Li e concordo com a <a href="/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>.</span></label>
+          <div hidden><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <button class="button" type="submit" disabled>Solicitar alistamento</button>
+        </form>
+        <p id="confirmacao" class="beta-status" role="status"></p>
+        <p class="beta-play">Já recebeu a autorização? <a class="text-link" id="beta-play-link" href="https://play.google.com/apps/testing/com.betheboss.app" target="_blank" rel="noopener noreferrer">Abra o teste na Google Play</a>.</p>
+      </div>
+    </section>
+    <!-- operacao-zero:end -->
     <div class="signal">
       <div class="wrap signal-grid"><span>Missões diárias</span><span>Nove patentes</span><span>Avaliação inicial</span><span>Ligas semanais</span></div>
     </div>
@@ -53,7 +86,7 @@
           <p>Quantas vezes você começou a treinar e perdeu a motivação depois de alguns dias?</p>
           <p>No BETHEBOSS, cada treino ganha um propósito. Seu esforço se transforma em conquistas, sua disciplina gera evolução e sua constância permite alcançar novos objetivos.</p>
           <p>Você não treina apenas para terminar mais uma série. <strong>Você treina para conquistar sua próxima patente, superar seus resultados e disputar seu lugar entre os melhores.</strong></p>
-          <a class="button offer-cta content-offer-cta" href="#passe">QUERO O PREÇO PROMOCIONAL DE LANÇAMENTO!</a>
+          <!-- beta-cta:start --><a class="button offer-cta content-offer-cta" href="#alistamento">QUERO PARTICIPAR DO BETA</a><!-- beta-cta:end -->
         </div>
       </div>
     </section>
@@ -91,7 +124,7 @@
         <p><strong>Sua evolução é construída através do seu próprio esforço.</strong></p>
         <ul class="check-list"><li>Reconhecimento de movimentos</li><li>Contagem de repetições</li><li>Monitoramento de atividades compatíveis por GPS</li><li>Atividades verificadas para a competição</li></ul>
         <p class="subnote">Reconhecimento de pose com ML Kit, baseado no MediaPipe BlazePose.</p>
-        <a class="button offer-cta content-offer-cta" href="#passe">QUERO O PREÇO PROMOCIONAL DE LANÇAMENTO!</a>
+        <!-- beta-cta:start --><a class="button offer-cta content-offer-cta" href="#alistamento">QUERO PARTICIPAR DO BETA</a><!-- beta-cta:end -->
       </div>
       <figure class="art"><img src="comercial-media/v2/05-mediapipe.webp" width="1448" height="1086" loading="lazy" alt="Ilustração do reconhecimento corporal em uma flexão"></figure>
     </section>
@@ -230,7 +263,7 @@
           <details><summary>Quais dispositivos são compatíveis?</summary><p>O BETHEBOSS é destinado a pessoas com 18 anos completos ou mais. O aplicativo é para celulares Android. A versão homologada exige Android 7.0 ou superior e arquitetura ARM64. O monitoramento depende da câmera ou do GPS do aparelho, conforme a atividade.</p></details>
           <details><summary>Como solicitar suporte, cancelamento ou reembolso?</summary><p><a class="text-link" href="mailto:murilomcf@hotmail.com">Entre em contato com o suporte</a> e informe o canal da compra, se houver. Pedidos de reembolso também podem ser encaminhados no canal de compra, de acordo com seus direitos como consumidor.</p></details>
           <details><summary>O BETHEBOSS possui vínculo com instituições militares?</summary><p>O BETHEBOSS é uma experiência independente de treinamento com temática militar fictícia.</p></details>
-          <details id="canais"><summary>Disponibilidade nas lojas</summary><p>O BETHEBOSS será disponibilizado na Google Play e, futuramente, na App Store. O alistamento pelas lojas ainda está indisponível.</p></details>
+          <details id="canais"><summary>Disponibilidade nas lojas</summary><p>A instalação deste Beta é pela Google Play após autorização. A App Store é um canal previsto para o futuro.</p></details>
         </div>
       </div>
       <p class="faq-support">Precisa de ajuda? <a class="text-link" href="mailto:murilomcf@hotmail.com">Fale com o suporte</a>.</p>
@@ -244,6 +277,6 @@
     <a href="/excluir-conta">Excluir conta</a>
     <span>Treinamento gamificado com temática militar fictícia.</span>
   </footer>
-  <a class="button offer-cta offer-floating" href="#passe" hidden>QUERO O PREÇO PROMOCIONAL DE LANÇAMENTO!</a>
+  <!-- beta-cta:start --><a class="button offer-cta offer-floating" href="#alistamento" hidden>QUERO PARTICIPAR DO BETA</a><!-- beta-cta:end -->
 </body>
 </html>

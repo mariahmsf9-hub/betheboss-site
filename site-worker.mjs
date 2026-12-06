@@ -5,7 +5,7 @@ import { handleZero, runZeroRetention } from './operacao-zero/worker.mjs';
 
 const publicPaths = new Set(landingAssets.map(name => '/' + name));
 const zero = new Map([
-  ['/alistamento','/operacao-zero/index.html'], ['/admin','/operacao-zero/admin.html'],
+  ['/admin','/operacao-zero/admin.html'],
   ...zeroAssets.filter(file=>!file.endsWith('.html')).map(file=>['/'+file,'/'+file]),
 ]);
 const landingHeaders = {
@@ -35,23 +35,32 @@ export default {
       ['/excluir-conta', '/excluir-conta/index.html'],
       ['/excluir-conta/exclusao.js', '/excluir-conta/exclusao.js'],
       ['/excluir-conta/exclusao.css', '/excluir-conta/exclusao.css']]);
+    const enrollment = path==='/alistamento';
     const centralEnabled = env.BTB_ZERO_ENABLED==='true' ||
       (env.BTB_ZERO_ENABLED==='admin' && path!=='/alistamento');
-    if ((zero.has(path) && !centralEnabled) ||
-        (path !== '/' && !publicPaths.has(path) && !legal.has(path) && !zero.has(path))) {
+    if ((enrollment && env.BTB_ZERO_ENABLED!=='true') || (zero.has(path) && !centralEnabled) ||
+        (path !== '/' && !enrollment && !publicPaths.has(path) && !legal.has(path) && !zero.has(path))) {
       return new Response(null, {status: 404, headers: landingHeaders});
     }
-    const asset = new URL(path === '/' ? '/index.html' : legal.get(path) ?? zero.get(path) ?? path, url);
+    const asset = new URL(path === '/' || enrollment ? '/index.html' : legal.get(path) ?? zero.get(path) ?? path, url);
     const response = await env.ASSETS.fetch(new Request(asset, {method: request.method, headers: request.headers}));
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(landingHeaders)) headers.set(name, value);
     if (path==='/' && request.method==='GET' && response.ok && env.BTB_ZERO_ENABLED!=='true') {
-      const page=(await response.text()).replace(/<!-- operacao-zero:start -->[\s\S]*?<!-- operacao-zero:end -->/,'');
+      const page=(await response.text()).replace(/<!-- operacao-zero:start -->[\s\S]*?<!-- operacao-zero:end -->/,'')
+        .replace(/<!-- beta-cta:start -->[\s\S]*?<!-- beta-cta:end -->/g,'');
       headers.delete('Content-Length');
       headers.delete('ETag');
       return new Response(page,{status:response.status,headers});
     }
-    if (path==='/') headers.set('Referrer-Policy', 'no-referrer');
+    if (path==='/' || enrollment) {
+      headers.set('Referrer-Policy', 'no-referrer');
+      headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self' https://www.youtube.com https://connect.facebook.net; connect-src 'self' https://www.facebook.com https://connect.facebook.net; img-src 'self' https://www.facebook.com https://connect.facebook.net; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src https://www.youtube-nocookie.com; form-action 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+    }
+    if (enrollment) {
+      headers.set('Cache-Control','no-store');
+      headers.set('X-Robots-Tag','noindex, follow');
+    }
     if (legal.has(path)) {
       headers.set('Referrer-Policy', 'no-referrer');
       headers.set('Content-Security-Policy', "default-src 'self'; connect-src 'self' https://geibmkgqhjrzuarfvlzu.supabase.co; form-action 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
@@ -60,12 +69,8 @@ export default {
       headers.set('Cache-Control','no-store');
       headers.set('X-Robots-Tag','noindex, nofollow');
       headers.set('Referrer-Policy','no-referrer');
-      const marketing=path==='/alistamento';
-      const scriptSources=marketing ? ' https://connect.facebook.net' : '';
-      const pixelEndpoints=marketing ? ' https://www.facebook.com https://connect.facebook.net' : '';
       const qr=path==='/admin' ? ' data:' : '';
-      headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self'"+scriptSources+
-        "; connect-src 'self'"+pixelEndpoints+"; img-src 'self'"+qr+pixelEndpoints+
+      headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'"+qr+
         "; style-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'");
     }
     return new Response(response.body, {status: response.status, headers});

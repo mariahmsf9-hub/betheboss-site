@@ -171,6 +171,12 @@ function renderRequest(item) {
   identity.className='recruit-identity';
   const email=document.createElement('span');
   email.textContent=item.email;
+  if (item.full_name) {
+    const fullName=document.createElement('strong');
+    fullName.className='recruit-name';
+    fullName.textContent=item.full_name;
+    identity.append(fullName);
+  }
   identity.append(email);
   const instagram=(item.instagram ?? '').trim().replace(/^@/,'');
   const contact=document.createElement('div');

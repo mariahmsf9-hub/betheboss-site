@@ -15,7 +15,7 @@ const env={
   BTB_ZERO_RESEND_FROM:'BETHEBOSS <from@example.invalid>',
 };
 const id='10000000-2000-4000-8000-000000000001';
-const application={session:id,email:'synthetic@example.invalid',instagram:'tester.demo',adult:true,privacy:true};
+const application={session:id,email:'synthetic@example.invalid',instagram:'tester.demo',full_name:'Operador Sintetico',adult:true,privacy:true};
 function post(path,data,{origin=host,cookie=''}={}) {
   const url=new URL('/api/zero/'+path,host);
   return handleZero(new Request(url,{method:'POST',headers:{Origin:origin,Cookie:cookie,
@@ -24,7 +24,7 @@ function post(path,data,{origin=host,cookie=''}={}) {
 
 test('hosted form works without a challenge and keeps origin, server validation and rate limits',async t=>{
   const intercepted=t.mock.method(globalThis,'fetch',async (url,options)=>{
-    assert.match(url,/\/rest\/v1\/rpc\/btb_zero_register$/);
+    assert.match(url,/\/rest\/v1\/rpc\/btb_zero_register_beta_021$/);
     const data=JSON.parse(options.body);
     assert.equal(data.p_email,application.email);
     assert.equal(data.p_instagram,'tester.demo');
@@ -199,7 +199,7 @@ test('an expired MFA challenge directs the operator to the next code without ele
 test('marketing attribution is gated by consent and duplicates are reported as uncreated',async t=>{
   const accepted=[];
   t.mock.method(globalThis,'fetch',async (url,options)=>{
-    assert.match(url,/btb_zero_register$/);
+    assert.match(url,/btb_zero_register_beta_021$/);
     accepted.push(JSON.parse(options.body).p_attribution);
     return Response.json({accepted:true,created:accepted.length===1});
   });

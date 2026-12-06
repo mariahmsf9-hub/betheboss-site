@@ -58,6 +58,10 @@ async function backend(env, path, body, bearer, method='POST') {
     signal:AbortSignal.timeout(12000),
   });
   if (!response.ok) {
+    if (response.status===409 && path.endsWith('/btb_zero_manage') && body?.p_action==='approve') {
+      const details=await response.json().catch(()=>null);
+      if (details?.message==='beta_021_full') throw error(409,'Não há vagas suficientes para aprovar esta seleção do Beta. Nenhuma solicitação do lote foi aprovada.');
+    }
     const authPath = path.startsWith('/auth/v1/');
     const status = [400,401,403,429].includes(response.status) || (authPath && [404,422].includes(response.status)) ? response.status : 503;
     if (status===429) throw error(status,'Aguarde alguns minutos e tente novamente.');
@@ -146,6 +150,11 @@ async function submit(request,env,local,data,kind) {
   if (kind==='request') {
     if (data.website) return json({ok:true});
     const email=emailOf(data.email), instagram=instagramOf(data.instagram);
+    const rawName=typeof data.full_name==='string' ? data.full_name : '';
+    const fullName=rawName.trim().replace(/\s+/gu,' ');
+    if (fullName.length<2 || fullName.length>120 || !/\p{L}/u.test(fullName) || /\p{C}/u.test(rawName)) {
+      throw error(400,'Informe seu nome completo.');
+    }
     if (!instagram) throw error(400,'Informe um usuário válido do Instagram, com até 30 caracteres. Use letras, números, pontos ou sublinhados, sem colar o link do perfil.');
     if (!emailPattern.test(email) || email.length>254 ||
         data.adult!==true || data.privacy!==true) throw error(400,'Confira os campos e as confirmações.');
@@ -157,8 +166,9 @@ async function submit(request,env,local,data,kind) {
         if (typeof value==='string' && /^[A-Za-z0-9_.-]{1,96}$/.test(value)) attribution[key]=value;
       }
     }
-    const registered=await rpc(env,'register',{p_client:await clientKey(request,env,local),p_session:data.session,
-      p_email:email,p_instagram:instagram,p_adult:true,p_privacy:true,p_attribution:attribution});
+    const registered=await rpc(env,'register_beta_021',{p_client:await clientKey(request,env,local),p_session:data.session,
+      p_email:email,p_instagram:instagram,p_adult:true,p_privacy:true,p_attribution:attribution,p_full_name:fullName});
+    if (registered?.closed===true) throw error(409,'Todas as vagas desta turma do Beta já foram preenchidas.');
     if (!registered?.accepted) throw error(429,'Limite temporário. Tente mais tarde.');
     return json({ok:true,created:registered.created===true});
   }
@@ -253,7 +263,8 @@ export async function handleZero(request,env,url) {
       throw error(503,'Central ainda indisponível.');
     }
     if (route==='config' && request.method==='GET') {
-      return json({preview:local});
+      const open=await rpc(env,'beta_021_open',{});
+      return json({preview:local,open:open===true});
     }
     if (request.method!=='POST' || request.headers.get('Origin')!==url.origin) throw error(403,'Origem não autorizada.');
     const data=await readBody(request,route==='export' ? 650000 : publicRoute ? 4096 : 16384);
@@ -267,8 +278,11 @@ export async function handleZero(request,env,url) {
     if (route.startsWith('auth/')) return await operatorAuth(env,route.slice(5),data,bearer,local);
     if (route==='overview') {
       const overview=await rpc(env,'overview',{p_period:data.period,p_before:data.before||null},bearer);
+      const ids=overview.applications.map(item=>item.id);
+      const names=ids.length ? await rpc(env,'beta_021_names',{p_ids:ids},bearer) : {};
+      for (const item of overview.applications) item.full_name=names[item.id] ?? null;
       try {
-        const tracking=await rpc(env,'campaigns',{p_period:data.period,p_ids:overview.applications.map(item=>item.id)},bearer);
+        const tracking=await rpc(env,'campaigns',{p_period:data.period,p_ids:ids},bearer);
         for (const item of overview.applications) item.attribution=tracking.attribution[item.id] ?? null;
         overview.campaigns=tracking.campaigns;
       } catch { overview.campaigns=null; }
