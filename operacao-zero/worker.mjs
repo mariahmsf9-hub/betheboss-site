@@ -1,3 +1,5 @@
+import {authorizationEmail} from './authorization-email.mjs';
+
 const staging = 'https://hmpahntzlqtegfhqmgbq.supabase.co';
 const production = 'https://geibmkgqhjrzuarfvlzu.supabase.co';
 const centralFactorName = 'Central BETHEBOSS';
@@ -215,9 +217,7 @@ async function sendAuthorization(env,bearer,id,local) {
   const sent=await fetch('https://api.resend.com/emails',{
     method:'POST',headers:{Authorization:'Bearer '+env.BTB_ZERO_RESEND_KEY,'Content-Type':'application/json',
       'Idempotency-Key':'betheboss-operacao-zero/'+id},
-    body:JSON.stringify({from:env.BTB_ZERO_RESEND_FROM,to:[email],subject:'BETHEBOSS — Alistamento autorizado',
-      text:'Seu alistamento foi autorizado. Abra a Google Play com o e-mail cadastrado: '+play+
-        '\n\nVocê terá 30 dias gratuitos após concluir o alistamento. Nesta central não solicitamos pagamentos, senhas ou códigos de segurança.'}),
+    body:JSON.stringify({from:env.BTB_ZERO_RESEND_FROM,to:[email],...authorizationEmail(play)}),
     signal:AbortSignal.timeout(10000),
   });
   if (!sent.ok) throw error(503,'Envio não confirmado pelo provedor. Tente novamente.');

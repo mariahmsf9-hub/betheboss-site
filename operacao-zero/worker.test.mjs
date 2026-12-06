@@ -54,6 +54,15 @@ test('authorization email is sent only after database approval and records a pro
       assert.deepEqual(body.to,[application.email]);
       assert.equal(options.headers['Idempotency-Key'],'betheboss-operacao-zero/'+id);
       assert.match(body.text,/https:\/\/play\.google\.com\/apps\/testing\/com\.betheboss\.app/);
+      assert.equal(body.subject,'BETHEBOSS — Seu alistamento foi autorizado!');
+      assert.match(body.html,/href="https:\/\/play\.google\.com\/apps\/testing\/com\.betheboss\.app"/);
+      assert.doesNotMatch(body.html,/>https:\/\/play\.google\.com/);
+      assert.match(body.html,/comercial-media\/logo-oficial\.png/);
+      for (const content of [body.html,body.text]) {
+        assert.match(content,/Realize seu cadastro utilizando o e-mail autorizado\./);
+        assert.match(content,/Sua evolução começa agora\./);
+        assert.doesNotMatch(content,/30 dias|fundadores/i);
+      }
       return Response.json({id:'simulated-provider-receipt'});
     }
     assert.match(url,/\/btb_zero_mail_done$/);

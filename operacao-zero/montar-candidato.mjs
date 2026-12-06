@@ -13,7 +13,7 @@ async function copy(file,category='') {
   await mkdir(dirname(target),{recursive:true});
   await copyFile(join(source,file),target);
 }
-const workerFiles=['site-worker.mjs','public-assets.mjs','auth/worker.mjs','excluir-conta/route.mjs','operacao-zero/worker.mjs'];
+const workerFiles=['site-worker.mjs','public-assets.mjs','auth/worker.mjs','excluir-conta/route.mjs','operacao-zero/worker.mjs','operacao-zero/authorization-email.mjs'];
 const otherAssets=['privacidade/index.html','excluir-conta/index.html','excluir-conta/exclusao.js','excluir-conta/exclusao.css'];
 await Promise.all([
   ...workerFiles.map(file=>copy(file)),
