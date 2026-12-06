@@ -194,23 +194,68 @@ body:has(:focus-visible):not(:has(.offer-floating:focus-visible)) .offer-floatin
   .hero .button{font-size:.79rem}
 }
 
-/* Public Beta enrollment */
-.beta-section { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: center; scroll-margin-top: 5rem; }
-.beta-copy h2 { margin: 0 0 .65rem; }
-.beta-copy .beta-lead { font-size: clamp(1.45rem, 4vw, 2.15rem); font-weight: 800; color: #F2D38A; margin: 0 0 .65rem; }
-.beta-benefits { padding: 0; margin: 1.2rem 0; list-style: none; display: grid; gap: .4rem; }
-.beta-benefits li::before { content: "✓"; color: #F2D38A; margin-right: .55rem; }
-.beta-panel { background: #172219; border: 1px solid #CCA65B; padding: clamp(1rem, 4vw, 2rem); min-width: 0; }
-.beta-panel h3 { margin: 0 0 .35rem; font-size: clamp(1.6rem, 3vw, 2.2rem); }
-.beta-panel p { margin: 0 0 .75rem; }
-.beta-panel form:not([hidden]) { display: grid; gap: .45rem; }
-.beta-panel input:not([type=checkbox]) { width: 100%; min-width: 0; min-height: 46px; border: 1px solid #CCA65B; background: #080D0A; color: inherit; padding: .65rem .8rem; font: inherit; }
-.beta-panel form > label:not(.beta-check) { margin-top: .35rem; }
-.beta-panel #instagram-hint, .beta-panel #request-hint { font-size: .9rem; }
-.beta-panel .beta-check { display: flex; align-items: flex-start; gap: .65rem; padding: .35rem 0; }
-.beta-panel .beta-check input { accent-color: #CCA65B; width: 1.15rem; height: 1.15rem; flex: none; margin: .15rem 0; }
+/* Beta entry */
+html:has(.beta-dialog[open]) { overflow: hidden; }
+.beta-dialog {
+  width: min(28rem, calc(100% - 1.5rem));
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #F2F2ED;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.beta-dialog::backdrop { background: rgba(8, 13, 10, .84); }
+.beta-panel {
+  background: #080D0A;
+  border: 1px solid #CCA65B;
+  border-radius: 10px;
+  padding: clamp(1rem, 4vw, 1.65rem);
+}
+.beta-mark { display: flex; justify-content: center; margin: 0 0 .65rem; outline: 0; }
+.beta-mark img { display: block; width: 128px; height: auto; }
+.beta-panel form:not([hidden]) { display: grid; gap: .32rem; }
+.beta-panel label { font-size: .9rem; }
+.beta-panel input:not([type=checkbox]) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #CCA65B;
+  border-radius: 4px;
+  background: #172219;
+  color: inherit;
+  padding: .4rem .65rem;
+  font: inherit;
+}
+.beta-panel input:focus-visible { outline: 2px solid #F2D38A; outline-offset: 2px; }
+.beta-panel form > label:not(.beta-check) { margin-top: .22rem; font-weight: 600; }
+.beta-panel .beta-check { display: flex; align-items: flex-start; gap: .52rem; padding: .28rem 0; line-height: 1.4; }
+.beta-panel .beta-check input { accent-color: #CCA65B; width: 1.1rem; height: 1.1rem; flex: none; margin: .08rem 0 0; }
 .beta-check a { color: #F2D38A; text-decoration: underline; }
-.beta-panel .button { width: 100%; margin-top: .35rem; cursor: pointer; }
+.beta-panel .button { width: 100%; margin-top: .3rem; cursor: pointer; }
 .beta-panel .button:disabled { opacity: .72; cursor: default; }
-.beta-panel .beta-status:not(:empty) { margin-top: .85rem; color: #F2D38A; }
-@media (max-width: 720px) { .beta-section { grid-template-columns: 1fr; } }
+.beta-notes { color: #D9D8CC; font-size: .81rem; line-height: 1.42; }
+.beta-notes p { margin: .5rem 0 0; }
+.beta-notes p:last-child { color: #F2D38A; font-weight: 700; }
+.beta-panel #preview-label, .beta-status { font-size: .9rem; color: #F2D38A; }
+.beta-status { margin: 0; }
+.beta-status:not(:empty) { margin-top: .65rem; }
+.beta-consent { text-align: center; }
+.beta-consent .marketing-choice {
+  margin-top: .45rem;
+  border: 1px solid #CCA65B;
+  border-radius: 8px;
+  padding: .6rem .8rem;
+  text-align: left;
+  font-size: .78rem;
+}
+.beta-consent .marketing-choice button { min-height: 44px; }
+.beta-consent .marketing-settings { border-color: transparent; font-size: .78rem; }
+.beta-consent:has(.marketing-choice:not([hidden])) .marketing-settings { display: none; }
+@media (max-width: 480px) {
+  .beta-panel { padding: .8rem 1rem; }
+  .beta-mark img { width: 108px; }
+}

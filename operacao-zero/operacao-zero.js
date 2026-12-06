@@ -1,7 +1,7 @@
 const form = document.querySelector('#solicitacao');
 
 if (form) {
-  const section=document.querySelector('#alistamento');
+  const dialog=document.querySelector('#alistamento');
   const confirmation=document.querySelector('#confirmacao');
   const submit=form.querySelector('button[type="submit"]');
   let session=crypto.randomUUID();
@@ -23,7 +23,6 @@ if (form) {
     const config=await result.json();
     if (config.preview) {
       document.querySelector('#preview-label').hidden=false;
-      document.querySelector('#request-hint').append(' Na homologação, use um endereço fictício @example.invalid.');
     }
     closed=config.open!==true;
     if (closed) confirmation.textContent=closedMessage;
@@ -31,15 +30,9 @@ if (form) {
   }
   configureForm().catch(()=>{confirmation.textContent='O formulário está indisponível no momento.';});
 
-  if (location.pathname==='/alistamento') section.scrollIntoView({behavior:'instant'});
-  if ('IntersectionObserver' in window) {
-    const observer=new IntersectionObserver(entries=>{
-      if (!entries.some(entry=>entry.isIntersecting)) return;
-      observer.disconnect();
-      record('visit').catch(()=>{});
-    },{threshold:.15});
-    observer.observe(section);
-  } else record('visit').catch(()=>{});
+  dialog.addEventListener('cancel',event=>event.preventDefault());
+  dialog.showModal();
+  record('visit').catch(()=>{});
 
   form.addEventListener('submit',async event=>{
     event.preventDefault();

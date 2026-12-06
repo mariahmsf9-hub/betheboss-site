@@ -69,8 +69,13 @@
   section.setAttribute('aria-label', 'Preferências de rastreamento');
   section.hidden = Boolean(choice);
   section.innerHTML = '<strong>Preferências de rastreamento</strong><p>Com sua permissão, usamos o Meta Pixel e parâmetros de campanha para medir visitas e novas solicitações de alistamento. O formulário funciona sem esse rastreamento. <a href="/privacidade">Política de Privacidade</a></p><div><button type="button" data-choice="deny">Recusar</button> <button type="button" data-choice="allow">Aceitar rastreamento</button></div>';
-  document.body.prepend(section);
-  document.querySelector('#marketing-settings')?.addEventListener('click', event => {
+  const preferences = document.querySelector('#marketing-settings');
+  const consentArea = document.querySelector('#beta-consent');
+  if (consentArea) {
+    consentArea.append(section);
+    if (preferences) consentArea.append(preferences);
+  } else document.body.prepend(section);
+  preferences?.addEventListener('click', event => {
     event.preventDefault();
     section.hidden = false;
     section.scrollIntoView({block:'nearest'});

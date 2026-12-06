@@ -65,7 +65,7 @@ document.querySelectorAll('.pass-actions button[data-store]').forEach(button => 
 
 const floatingOffer = document.querySelector('.offer-floating');
 if (floatingOffer && 'IntersectionObserver' in window) {
-  const observed = document.querySelectorAll('.offer-cta:not(.offer-floating), .beta-section, .pass-commercial, .trailer-button, .rank-control, .footer');
+  const observed = document.querySelectorAll('.offer-cta:not(.offer-floating), .pass-commercial, .trailer-button, .rank-control, .footer');
   const visible = new Set();
   const updateFloatingOffer = () => {
     floatingOffer.hidden = window.scrollY < 72 || visible.size > 0;
