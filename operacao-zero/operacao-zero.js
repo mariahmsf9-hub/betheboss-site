@@ -32,7 +32,14 @@ if (form) {
 
   dialog.addEventListener('cancel',event=>event.preventDefault());
   dialog.showModal();
-  record('visit').catch(()=>{});
+  let visitRecorded=false;
+  function recordConsentedVisit() {
+    if (visitRecorded || !window.btbMarketing?.registration().marketing_consent) return;
+    visitRecorded=true;
+    record('visit').catch(()=>{});
+  }
+  recordConsentedVisit();
+  window.addEventListener('btb:cookie-choice',recordConsentedVisit);
 
   form.addEventListener('submit',async event=>{
     event.preventDefault();

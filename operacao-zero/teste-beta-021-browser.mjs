@@ -51,66 +51,91 @@ try {
     const page=context.pages()[0] || await context.newPage();
     const outcomes=[];
     const campaign='utm_source=instagram&utm_medium=paid_social&utm_campaign=betatest021';
-    await page.setViewportSize({width:1440,height:1000});
-    await page.goto(local+'/');
     const dialog=page.locator('#alistamento');
-    assert(await dialog.evaluate(element=>element.matches(':modal')));
-    assert.equal(await page.locator('.hero').count(),1);
-    assert.equal(await dialog.getByRole('heading').count(),0);
-    await page.keyboard.press('Escape');
-    assert(await dialog.evaluate(element=>element.matches(':modal')));
-    await page.locator('#solicitacao button[type=submit]').waitFor();
-    await page.waitForFunction(()=>!document.querySelector('#solicitacao button[type=submit]').disabled);
-    const checkWidth=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Layout com rolagem horizontal');
-    await checkWidth();
-    await page.screenshot({path:path.join(evidence,'Caixa-desktop.png')});
-    await page.getByRole('button',{name:'Recusar'}).click();
-    await page.setViewportSize({width:390,height:844});
-    await page.evaluate(()=>localStorage.removeItem('btb-marketing-choice-v1'));
-    await page.goto(local+'/alistamento?'+campaign);
-    assert.equal(new URL(page.url()).search.slice(1),campaign);
-    await page.waitForFunction(()=>!document.querySelector('#solicitacao button[type=submit]').disabled);
-    await page.screenshot({path:path.join(evidence,'Caixa-celular.png')});
-    await page.getByRole('button',{name:'Aceitar rastreamento'}).click();
-    assert.equal((await page.evaluate(()=>window.btbMarketing.registration())).attribution.utm_campaign,'betatest021');
-    await checkWidth();
-    assert(await dialog.evaluate(element=>element.matches(':modal')));
     const form=page.locator('#solicitacao');
     const submit=form.getByRole('button',{name:'ACESSAR O SITE'});
-    const address='beta021-'+crypto.randomUUID()+'@example.invalid';
-    assert.equal(await page.locator('.hero').count(),1);
-    assert.equal(await dialog.getByText(/Operação Zero|Solicitar alistamento/i).count(),0);
+    const banner=page.getByRole('region',{name:'Utilizamos cookies'});
+    const waitForForm=()=>page.waitForFunction(()=>!document.querySelector('#solicitacao button[type=submit]').disabled);
+    const checkWidth=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+    let visits=0;
+    page.on('request',request=>{if(request.url().endsWith('/api/zero/visit')) visits++;});
+    await page.goto(local+'/');
+    for(const {width,height} of [{width:1366,height:768},{width:1920,height:1080},{width:390,height:844}]){
+      await page.setViewportSize({width,height});
+      await page.goto(local+(width===390 ? '/alistamento?'+campaign : '/'));
+      await waitForForm();
+      await banner.waitFor();
+      assert(await checkWidth(),'Layout com rolagem horizontal');
+      assert(await dialog.evaluate(el=>el.matches(':modal')));
+      assert.equal(await page.locator('.hero').count(),1);
+      assert.equal(await dialog.locator('.beta-panel .marketing-choice').count(),0);
+      const accept=await banner.getByRole('button',{name:'Aceitar',exact:true}).boundingBox();
+      const deny=await banner.getByRole('button',{name:'Recusar',exact:true}).boundingBox();
+      const footer=await banner.boundingBox();
+      const scrollArea=await dialog.locator('.beta-main').boundingBox();
+      assert(accept && deny && footer && scrollArea);
+      assert.equal(accept.width,deny.width);
+      assert.equal(accept.height,deny.height);
+      assert(scrollArea.y+scrollArea.height<=footer.y+.5);
+      assert(Math.abs(footer.y+footer.height-height)<=1);
+      await page.screenshot({path:path.join(evidence,'Caixa-'+width+'x'+height+'.png')});
+    }
+    assert.equal(visits,0);
+    assert.equal(new URL(page.url()).search.slice(1),campaign);
+    await page.keyboard.press('Escape');
+    assert(await dialog.evaluate(el=>el.matches(':modal')));
     assert.equal(await page.locator('main a[href*="play.google.com"]').count(),0);
-    const complete=async(instagram='')=>{
-      await form.getByLabel('Nome completo').fill('Recruta Sintético 02.1');
-      await form.getByLabel('E-mail').fill(address);
+
+    const address='beta021-'+crypto.randomUUID()+'@example.invalid';
+    const refusedAddress='beta021-'+crypto.randomUUID()+'@example.invalid';
+    const complete=async(email=address,instagram='')=>{
+      await form.getByLabel('Nome completo').fill('Recruta Sintético 02.2');
+      await form.getByLabel('E-mail').fill(email);
       await form.getByLabel('Instagram (opcional)').fill(instagram);
       await form.locator('[name=adult]').check();
       await form.locator('[name=privacy]').check();
     };
-    assert(await submit.isEnabled());
-    await submit.click();
-    assert.equal(await form.evaluate(el=>el.checkValidity()),false);
-    await complete();
-    for(const created of [true,false]){
-      const responsePromise=page.waitForResponse(response=>response.url().endsWith('/api/zero/request'));
+    const send=async(created,consented)=>{
+      const received=page.waitForResponse(response=>response.url().endsWith('/api/zero/request'));
       await submit.click();
-      const response=await responsePromise;
+      const response=await received;
       assert.equal(response.status(),200);
       assert.equal((await response.json()).created,created);
+      const sent=response.request().postDataJSON();
+      assert.equal(sent.marketing_consent,consented);
+      assert.deepEqual(sent.attribution,consented ? {
+        utm_source:'instagram',utm_medium:'paid_social',utm_campaign:'betatest021',
+      } : {});
       await page.getByText('Dados recebidos.',{exact:false}).waitFor();
       assert.equal(new URL(page.url()).pathname,'/alistamento');
       assert(await form.isHidden());
-      assert(await dialog.evaluate(element=>element.matches(':modal')));
-      if(created) {
-        await page.screenshot({path:path.join(evidence,'Confirmacao-celular.png')});
-        await page.reload();
-        await page.waitForFunction(()=>!document.querySelector('#solicitacao button[type=submit]').disabled);
-        await complete('@recruta.teste');
-      }
-    }
-    await fs.writeFile(path.join(evidence,'fixture-email.txt'),address);
-    outcomes.push('Desktop e celular sem rolagem horizontal; envio sem Instagram em homologação; duplicata ignorada; UTM preservado; confirmação sem redirecionamento.');
+      assert(await dialog.evaluate(el=>el.matches(':modal')));
+    };
+
+    await banner.getByRole('button',{name:'Recusar',exact:true}).click();
+    await submit.click();
+    assert.equal(await form.evaluate(el=>el.checkValidity()),false);
+    await complete(refusedAddress);
+    await send(true,false);
+    assert.equal(visits,0);
+    await page.reload();
+    await waitForForm();
+    await page.getByRole('button',{name:'Preferências de cookies'}).click();
+    const visitAfterConsent=page.waitForRequest(request=>request.url().endsWith('/api/zero/visit'));
+    await banner.getByRole('button',{name:'Aceitar',exact:true}).click();
+    await visitAfterConsent;
+    assert.equal((await page.evaluate(()=>window.btbMarketing.registration())).attribution.utm_campaign,'betatest021');
+    assert.equal(visits,1);
+    await complete();
+    await send(true,true);
+    await page.screenshot({path:path.join(evidence,'Confirmacao-celular.png')});
+    await page.reload();
+    await waitForForm();
+    await complete(address,'@recruta.teste');
+    await send(false,true);
+    await fs.writeFile(path.join(evidence,'fixtures.json'),JSON.stringify({accepted:address,denied:refusedAddress}));
+    outcomes.push('1366×768, 1920×1080 e 390×844: barra no rodapé com botões iguais; áreas de rolagem independentes.');
+    outcomes.push('Cadastro real sem Instagram com consentimento aceito e recusado; duplicata ignorada; visita e UTMs apenas após aceite.');
     await page.goto(local+'/admin');
     await page.getByRole('heading',{name:'Central de Comando'}).waitFor();
     assert.equal(await page.locator('#solicitacao').count(),0);
@@ -131,9 +156,9 @@ try {
     await page.goto(simulatedUrl);
     await page.evaluate(()=>localStorage.removeItem('btb-marketing-choice-v1'));
     await page.goto(simulatedUrl);
-    await page.getByRole('region',{name:'Preferências de rastreamento'}).waitFor();
+    await page.getByRole('region',{name:'Utilizamos cookies'}).waitFor();
     assert.equal(await page.evaluate(()=>typeof window.fbq),'undefined');
-    await page.getByRole('button',{name:'Aceitar rastreamento'}).click();
+    await page.getByRole('button',{name:'Aceitar',exact:true}).click();
     assert.equal(await page.evaluate(()=>window.fbq.queue.filter(item=>item[2]==='PageView').length),1);
     await complete();
     await submit.click();
@@ -143,7 +168,13 @@ try {
     assert(!JSON.stringify(events).includes(address));
     assert(!JSON.stringify(events).includes('recruta.teste'));
     assert(!JSON.stringify(events).includes('Sintético'));
-    outcomes.push('Pixel simulado: PageView só após consentimento e Lead único após confirmação, sem campos pessoais.');
+    await page.getByRole('button',{name:'Preferências de cookies'}).click();
+    await banner.getByRole('button',{name:'Recusar',exact:true}).click();
+    assert(await page.getByText('Dados recebidos.',{exact:false}).isVisible());
+    assert.equal(await page.evaluate(()=>window.btbMarketing.registration().marketing_consent),false);
+    const afterRevoke=await page.evaluate(()=>window.fbq.queue.map(item=>Array.from(item)));
+    assert(afterRevoke.some(item=>item[0]==='consent' && item[1]==='revoke'));
+    outcomes.push('Pixel simulado: PageView e Lead mediante aceite; revogação sem recarregar nem perder a confirmação.');
     return outcomes;
   });
   await fs.writeFile(path.join(evidence,'Validacao-Navegador.json'),JSON.stringify(result,null,2));

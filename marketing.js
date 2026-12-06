@@ -12,7 +12,7 @@
   let pageViewSent = false;
   try {
     const saved = JSON.parse(localStorage.getItem(preferenceKey));
-    if (saved?.until > Date.now()) choice = saved.value;
+    if (saved?.until > Date.now() && ['allow','deny'].includes(saved.value)) choice = saved.value;
   } catch { /* Consent remains optional when storage is unavailable. */ }
 
   function attribution() {
@@ -66,42 +66,51 @@
 
   const section = document.createElement('section');
   section.className = 'marketing-choice';
-  section.setAttribute('aria-label', 'Preferências de rastreamento');
+  section.setAttribute('aria-labelledby', 'cookie-title');
   section.hidden = Boolean(choice);
-  section.innerHTML = '<strong>Preferências de rastreamento</strong><p>Com sua permissão, usamos o Meta Pixel e parâmetros de campanha para medir visitas e novas solicitações de alistamento. O formulário funciona sem esse rastreamento. <a href="/privacidade">Política de Privacidade</a></p><div><button type="button" data-choice="deny">Recusar</button> <button type="button" data-choice="allow">Aceitar rastreamento</button></div>';
+  section.innerHTML = '<div class="marketing-copy"><strong id="cookie-title">Utilizamos cookies</strong><p>Utilizamos cookies para melhorar sua experiência e medir o desempenho de nossas campanhas. <a href="/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a></p></div><div class="marketing-actions"><button type="button" data-choice="allow">Aceitar</button><button type="button" data-choice="deny">Recusar</button></div>';
   const preferences = document.querySelector('#marketing-settings');
-  const consentArea = document.querySelector('#beta-consent');
-  if (consentArea) {
-    consentArea.append(section);
-    if (preferences) consentArea.append(preferences);
-  } else document.body.prepend(section);
+  const cookieSlot = document.querySelector('#beta-cookie-slot');
+  if (cookieSlot) {
+    cookieSlot.append(section);
+    if (preferences) cookieSlot.append(preferences);
+  } else {
+    section.classList.add('marketing-fixed');
+    document.body.append(section);
+  }
   preferences?.addEventListener('click', event => {
     event.preventDefault();
     section.hidden = false;
-    section.scrollIntoView({block:'nearest'});
-    section.querySelector('button').focus();
+    section.querySelector('button').focus({preventScroll:true});
   });
+  function applyChoice(selected) {
+    const previous = choice;
+    choice = selected;
+    section.hidden = Boolean(choice);
+    if (choice === 'allow') {
+      if (pageViewSent && previous !== 'allow') window.fbq('consent','grant');
+      startPixel();
+    } else {
+      try { sessionStorage.removeItem(attributionKey); } catch {}
+      if (previous === 'allow' && pageViewSent) window.fbq('consent','revoke');
+    }
+    window.dispatchEvent(new Event('btb:cookie-choice'));
+  }
+
   section.addEventListener('click', event => {
     const selected = event.target.dataset.choice;
     if (!selected) return;
-    const wasAllowed = choice === 'allow';
-    choice = selected;
     try {
-      localStorage.setItem(preferenceKey,JSON.stringify({value:choice,until:Date.now()+180*24*60*60*1000}));
-      if (choice === 'deny') sessionStorage.removeItem(attributionKey);
+      localStorage.setItem(preferenceKey,JSON.stringify({value:selected,until:Date.now()+180*24*60*60*1000}));
     } catch { /* Respect the decision in memory for this page. */ }
-    section.hidden = true;
-    if (choice === 'allow') startPixel();
-    else if (wasAllowed && pageViewSent) {
-      window.fbq('consent','revoke');
-      location.reload();
-    }
+    applyChoice(selected);
+    preferences?.focus({preventScroll:true});
   });
   window.addEventListener('storage', event => {
-    if (event.key !== preferenceKey) return;
-    if (pageViewSent) window.fbq('consent','revoke');
-    try { sessionStorage.removeItem(attributionKey); } catch {}
-    location.reload();
+    if (event.key !== preferenceKey && event.key !== null) return;
+    let saved;
+    try { saved = JSON.parse(event.newValue); } catch {}
+    applyChoice(saved?.until > Date.now() && ['allow','deny'].includes(saved.value) ? saved.value : undefined);
   });
   if (choice === 'deny') {
     try { sessionStorage.removeItem(attributionKey); } catch {}

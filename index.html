@@ -241,38 +241,41 @@
     <a href="#" aria-label="BETHEBOSS, início"><img class="brand" src="comercial-media/logo-oficial.png" alt="BETHEBOSS" width="112" height="68" loading="lazy"></a>
     <a href="#suporte">Suporte</a>
     <a href="/privacidade">Privacidade</a>
-    <button id="marketing-settings" class="marketing-settings" type="button">Preferências de rastreamento</button>
+    <button id="marketing-settings" class="marketing-settings" type="button">Preferências de cookies</button>
     <a href="/excluir-conta">Excluir conta</a>
     <span>Treinamento gamificado com temática militar fictícia.</span>
   </footer>
   <!-- beta-cta:start --><a class="button offer-cta offer-floating" href="#alistamento" hidden>QUERO PARTICIPAR DO BETA</a><!-- beta-cta:end -->
   <!-- operacao-zero:start -->
   <dialog class="beta-dialog" id="alistamento" aria-label="Alistamento BETHEBOSS">
-    <div class="beta-panel">
-      <div class="beta-mark" tabindex="-1" autofocus>
-        <img src="/comercial-media/logo-oficial.png" alt="BETHEBOSS" width="128" height="78">
-      </div>
-      <p id="preview-label" hidden>Ambiente de homologação. Use um e-mail fictício @example.invalid.</p>
-      <form id="solicitacao" method="post">
-        <label for="full-name">Nome completo</label>
-        <input id="full-name" name="full_name" type="text" required minlength="2" maxlength="120" autocomplete="name">
-        <label for="email">E-mail</label>
-        <input id="email" name="email" type="email" required maxlength="254" autocomplete="email">
-        <label for="instagram">Instagram (opcional)</label>
-        <input id="instagram" name="instagram" type="text" maxlength="35" pattern="\s*@?[A-Za-z0-9._]{1,30}\s*" autocapitalize="none" spellcheck="false">
-        <label class="beta-check"><input name="adult" type="checkbox" required><span>Confirmo que tenho 18 anos completos ou mais.</span></label>
-        <label class="beta-check"><input name="privacy" type="checkbox" required><span>Li e concordo com a <a href="/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>.</span></label>
-        <div hidden><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <button class="button" type="submit" disabled>ACESSAR O SITE</button>
-        <div class="beta-notes">
-          <p>Você receberá por e-mail o link para baixar o aplicativo. Caso prefira receber também pelo Direct, informe seu Instagram.</p>
-          <p>30 dias de acesso gratuito. Você não precisa pagar nada, informar cartão de crédito ou contratar qualquer assinatura.</p>
-          <p>Benefício de lançamento limitado aos primeiros 50 participantes.</p>
+    <div class="beta-main">
+      <div class="beta-panel">
+        <div class="beta-mark" tabindex="-1" autofocus>
+          <img src="/comercial-media/logo-oficial.png" alt="BETHEBOSS" width="128" height="78">
         </div>
-      </form>
-      <p id="confirmacao" class="beta-status" role="status" tabindex="-1"></p>
+        <p id="preview-label" hidden>Ambiente de homologação. Use um e-mail fictício @example.invalid.</p>
+        <form id="solicitacao" method="post">
+          <label for="full-name">Nome completo</label>
+          <input id="full-name" name="full_name" type="text" required minlength="2" maxlength="120" autocomplete="name">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" required maxlength="254" autocomplete="email">
+          <label for="instagram">Instagram (opcional)</label>
+          <input id="instagram" name="instagram" type="text" maxlength="35" pattern="\s*@?[A-Za-z0-9._]{1,30}\s*" autocapitalize="none" spellcheck="false">
+          <label class="beta-check"><input name="adult" type="checkbox" required><span>Confirmo que tenho 18 anos completos ou mais.</span></label>
+          <label class="beta-check"><input name="privacy" type="checkbox" required><span>Li e concordo com a <a href="/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>.</span></label>
+          <div hidden><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <button class="button" type="submit" disabled>ACESSAR O SITE</button>
+          <div class="beta-notes">
+            <p class="beta-offer">30 DIAS DE ACESSO GRATUITO</p>
+            <p>Você não precisa pagar nada, informar cartão de crédito ou contratar qualquer assinatura.</p>
+            <p class="beta-limit">Benefício de lançamento limitado aos primeiros 50 participantes.</p>
+            <p>Você receberá por e-mail o link para baixar o aplicativo. Caso prefira receber também pelo Direct, informe seu Instagram.</p>
+          </div>
+        </form>
+        <p id="confirmacao" class="beta-status" role="status" tabindex="-1"></p>
+      </div>
     </div>
-    <div class="beta-consent" id="beta-consent"></div>
+    <div class="beta-cookie-slot" id="beta-cookie-slot"></div>
   </dialog>
   <!-- operacao-zero:end -->
 </body>
