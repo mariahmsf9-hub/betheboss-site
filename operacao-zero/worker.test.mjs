@@ -213,3 +213,37 @@ test('marketing attribution is gated by consent and duplicates are reported as u
   assert.equal((await repeated.json()).created,false);
   assert.deepEqual(accepted,[{utm_campaign:'military_anime_001',utm_content:'despertar'},{utm_source:'different'},{}]);
 });
+
+test('intelligence requires the operator session and forwards filters and cursors to the MFA-protected RPC',async t=>{
+  const called=t.mock.method(globalThis,'fetch',async (url,options)=>{
+    assert.match(url,/btb_zero_intelligence$/);
+    assert.equal(options.headers.Authorization,'Bearer stage-fixture');
+    assert.deepEqual(JSON.parse(options.body),{p_period:'week',p_before:'2026-12-03T00:00:00Z',
+      p_before_id:id,p_filter:'invited'});
+    return Response.json({applications:[],campaigns:[]});
+  });
+  const body={period:'week',before:{created_at:'2026-12-03T00:00:00Z',id},filter:'invited'};
+  assert.equal((await post('intelligence',body)).status,401);
+  assert.equal((await post('intelligence',body,{cookie:'btb_zero_session=stage-fixture'})).status,200);
+  assert.equal(called.mock.callCount(),1);
+});
+
+test('intelligence delivery never infers delivery from acceptance or a failed provider lookup',async t=>{
+  const cookie='btb_zero_session=stage-fixture';
+  let permitted=false, providerStatus=403;
+  const called=t.mock.method(globalThis,'fetch',async (url,options)=>{
+    if(url.endsWith('/btb_zero_invite_receipt')){
+      assert.equal(options.headers.Authorization,'Bearer stage-fixture');
+      return permitted ? Response.json(id) : Response.json({}, {status:403});
+    }
+    assert.equal(url,'https://api.resend.com/emails/'+id);
+    return providerStatus===200 ? Response.json({last_event:'delivered',to:['private@example.invalid']}) :
+      new Response(null,{status:providerStatus});
+  });
+  assert.equal((await post('intelligence/delivery',{id},{cookie})).status,403);
+  assert.equal(called.mock.callCount(),1);
+  permitted=true;
+  assert.deepEqual(await (await post('intelligence/delivery',{id},{cookie})).json(),{status:null});
+  providerStatus=200;
+  assert.deepEqual(await (await post('intelligence/delivery',{id},{cookie})).json(),{status:'delivered',at:null});
+});

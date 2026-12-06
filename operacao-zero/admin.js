@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
-let signedIn=false, factor='', before=null, next=null, refreshing=false, sessionRevision=0;
+let signedIn=false, factor='', before=null, next=null, refreshing=false, refreshQueued=false, sessionRevision=0;
+let availableMappings=[];
 const authorizationMessage=[
   'Recruta, seu alistamento no BETHEBOSS foi autorizado!',
   '',
@@ -35,6 +36,7 @@ function signOut() {
   $('mfa-info').textContent='Informe o código de seis dígitos do autenticador.';
   $('recuperar-senha').hidden=true; $('recuperar-senha').reset();
   $('manual').reset(); $('export').reset(); $('mfa').reset(); $('entrar').reset();
+  $('classification').reset(); $('campaign-map').reset(); renderMappings([]);
 }
 function clearEnrollment() {
   $('mfa-secret').textContent='';
@@ -122,6 +124,137 @@ formHandler('mfa',async fields=>{
   await refresh(true);
 });
 
+const percent = new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1});
+const rate = (numerator,denominator) => denominator ? percent.format(numerator/denominator) : 'NÃO MENSURÁVEL';
+
+function renderCampaign(campaign) {
+  const row=document.createElement('tr');
+  const conversions=[
+    'Pedidos → aut. '+rate(campaign.authorized,campaign.requests),
+    'Pedidos → contas '+rate(campaign.created,campaign.requests),
+    'Contas → confirm. '+rate(campaign.confirmed,campaign.created),
+    'Contas → missão '+rate(campaign.first_mission,campaign.created),
+    'Retorno 7 dias '+rate(campaign.returned_7d,campaign.measurable_7d),
+  ];
+  for (const value of [campaign.name ?? campaign.code,campaign.creative_name ??
+    (campaign.raw_content ? campaign.raw_content+' · não mapeado' : 'Não identificado'),
+    'NÃO MENSURÁVEL',campaign.requests,campaign.authorized,campaign.invited,campaign.created,
+    campaign.confirmed,campaign.assessed,campaign.active,campaign.first_mission,
+    campaign.measurable_7d ? campaign.returned_7d : 'Sem janela observável',conversions.join(' · ')]) {
+    row.insertCell().textContent=typeof value==='number' ? number.format(value) : value;
+  }
+  row.cells[0].title=campaign.code;
+  return row;
+}
+
+function renderMappings(mappings) {
+  const select=$('saved-mapping'), current=select.value;
+  availableMappings=mappings;
+  select.replaceChildren(new Option('Novo mapeamento',''),...mappings.map(item=>{
+    const raw=[item.utm_campaign,item.utm_content,item.utm_term].filter(Boolean).join(' / ');
+    return new Option(item.campaign_name+' · '+raw,JSON.stringify([item.utm_campaign,item.utm_content,item.utm_term]));
+  }));
+  if ([...select.options].some(option=>option.value===current)) select.value=current;
+}
+
+function addStage(list,label,state,value) {
+  const stage=document.createElement('div'), key=document.createElement('dt'), detail=document.createElement('dd');
+  key.textContent=label;
+  detail.className='stage-'+state;
+  detail.textContent=value;
+  stage.append(key,detail);
+  list.append(stage);
+  return detail;
+}
+
+function timeStage(list,label,at,missing='Pendente') {
+  return addStage(list,label,at ? 'done' : 'pending',at ? format(at) : missing);
+}
+
+function retentionStage(list,label,at,created,windowEndHours) {
+  if (at) return timeStage(list,label,at);
+  if (!created) return addStage(list,label,'unknown','NÃO MENSURÁVEL · sem conta');
+  if (Date.now()<Date.parse(created)+windowEndHours*3600000) {
+    return addStage(list,label,'pending','Janela ainda em observação');
+  }
+  return addStage(list,label,'unknown','Sem atividade registrada na janela');
+}
+
+function renderProgress(item) {
+  const row=document.createElement('tr'), cell=row.insertCell(), list=document.createElement('dl');
+  row.id='recruit-progress-'+item.id;
+  row.className='recruit-progress';
+  row.hidden=true;
+  cell.colSpan=6;
+  list.className='stage-list';
+  addStage(list,'Recruta','done',[item.full_name,item.email,item.instagram && '@'+item.instagram].filter(Boolean).join(' · '));
+  timeStage(list,'Solicitação recebida',item.created_at);
+  addStage(list,'Campanha e criativo',item.campaign_id || item.attribution?.utm_campaign ? 'done' : 'unknown',
+    [item.campaign_name ?? item.attribution?.utm_campaign,item.creative_name].filter(Boolean).join(' · ') ||
+      'Origem não confirmada');
+  addStage(list,'Autorização no Supabase',item.allowed ? 'done' : 'pending',
+    item.allowed ? format(item.allowlisted_at ?? item.approved_at) : 'Pendente');
+  timeStage(list,'Inclusão confirmada na Google Play',item.play_at);
+  timeStage(list,'Convite enviado',item.mail_sent_at,item.mail_attempt_at ? 'Tentativa em '+format(item.mail_attempt_at) : 'Pendente');
+  timeStage(list,'Aceite do provedor',item.mail_sent_at);
+  const delivery=addStage(list,'Entrega ao servidor de destino',item.mail_sent_at ? 'unknown' : 'pending',
+    item.mail_sent_at ? 'NÃO MENSURÁVEL' : 'Aguarda envio');
+  for (const label of ['Clique individual no link','Instalação do aplicativo','Primeiro login']) {
+    addStage(list,label,'unknown','NÃO MENSURÁVEL');
+  }
+  timeStage(list,'Conta criada',item.account_created_at);
+  timeStage(list,'E-mail confirmado',item.email_confirmed_at);
+  if (item.last_sign_in_at) timeStage(list,'Última autenticação no Supabase',item.last_sign_in_at);
+  else addStage(list,'Última autenticação no Supabase','unknown','NÃO MENSURÁVEL');
+  addStage(list,'Último acesso ao aplicativo','unknown','NÃO MENSURÁVEL');
+  if (item.last_activity_at) timeStage(list,'Última atividade finalizada',item.last_activity_at);
+  else addStage(list,'Última atividade finalizada','unknown','Nenhuma atividade registrada');
+  addStage(list,'Avaliação inicial concluída',item.plan_created_at ? 'done' : 'pending',
+    item.plan_created_at ? 'Confirmada pelo primeiro plano' : 'Sem confirmação de conclusão');
+  timeStage(list,'Primeiro plano criado',item.plan_created_at);
+  timeStage(list,'Primeira missão concluída',item.first_mission_at);
+  addStage(list,'Missões concluídas',item.account_created_at ? (item.total_missions ? 'done' : 'pending') : 'unknown',
+    item.account_created_at ? number.format(item.total_missions) : 'NÃO MENSURÁVEL · sem conta');
+  retentionStage(list,'Retorno após 24 h · atividade entre 24 e 48 h',item.return_24h_at,item.account_created_at,48);
+  retentionStage(list,'Retorno no 7º dia · atividade entre 168 e 192 h',item.return_7d_at,item.account_created_at,192);
+  cell.append(list);
+
+  if (item.attribution) {
+    const audit=document.createElement('p');
+    audit.className='hint attribution-audit';
+    audit.textContent=Object.entries(item.attribution).map(([key,value])=>key+'='+value).join(' · ');
+    cell.append(audit);
+  }
+  const classify=document.createElement('button');
+  classify.type='button';
+  classify.textContent='Classificar registro';
+  classify.addEventListener('click',()=>{
+    const form=$('classification');
+    form.closest('details').open=true;
+    form.elements.email.value=item.email;
+    form.elements.label.value=item.classification ?? '';
+    form.elements.label.focus();
+  });
+  cell.append(classify);
+  let loading=false;
+  return {row,async checkDelivery(){
+    if (!item.mail_sent_at || loading) return;
+    loading=true;
+    try {
+      const result=await (await call('intelligence/delivery',{id:item.id})).json();
+      const states={delivered:['done','Entregue ao servidor de destino'],sent:['pending','Enviado · entrega não confirmada'],
+        queued:['pending','Na fila'],delivery_delayed:['pending','Entrega atrasada'],
+        bounced:['pending','Devolvido'],failed:['pending','Falha de entrega'],complained:['pending','Reclamação registrada']};
+      const state=states[result.status];
+      if (state) {
+        delivery.className='stage-'+state[0];
+        delivery.textContent=state[1]+(result.at ? ' · '+format(result.at) : '');
+      }
+    } catch { /* Sem evidência autorizada de entrega. */ }
+    finally {loading=false;}
+  }};
+}
+
 function render(data) {
   const labels={requests:'Solicitações de alistamento',pending:'Solicitações pendentes',
     allowed:'E-mails autorizados no Supabase',created:'Contas criadas no período',total:'Contas criadas no total',
@@ -134,22 +267,19 @@ function render(data) {
   });
   $('metrics').replaceChildren(...cards);
   const campaigns=data.campaigns ?? [];
-  $('campaigns').replaceChildren(...campaigns.map(campaign=>{
-    const row=document.createElement('tr');
-    for (const value of [campaign.campaign ?? 'Sem campanha', [campaign.source,campaign.medium].filter(Boolean).join(' · ') || '—',
-      campaign.requests,campaign.authorized,campaign.created,campaign.confirmed,campaign.assessed,campaign.players]) {
-      row.insertCell().textContent=typeof value==='number' ? number.format(value) : value;
-    }
-    return row;
-  }));
+  $('campaigns').replaceChildren(...campaigns.map(renderCampaign));
+  renderMappings(data.mappings ?? []);
+  $('unattributed').textContent=number.format(data.unattributed ?? 0)+
+    ' solicitação(ões) sem origem de campanha confirmada. Visitas e cliques totais são agregados e não permitem excluir sessões de teste identificadas por conta.';
   $('campaign-table').hidden=!campaigns.length;
   $('campaign-status').textContent=data.campaigns==null ? 'Indicadores de campanha indisponíveis no momento.' :
     campaigns.length ? '' : 'Nenhuma solicitação atribuída a campanhas neste período.';
   const rows=data.applications.slice(0,100);
-  next=data.applications.length>100 ? rows.at(-1).created_at : null;
+  const last=rows.at(-1);
+  next=data.applications.length>100 ? {created_at:last.created_at,id:last.id} : null;
   $('next').hidden=!next;
   $('select-all').checked=false;
-  $('requests').replaceChildren(...rows.map(renderRequest));
+  $('requests').replaceChildren(...rows.flatMap(renderRequest));
   if (!rows.length) {
     const row=$('requests').insertRow(), cell=row.insertCell();
     cell.colSpan=6; cell.textContent='Nenhuma solicitação no período.';
@@ -210,21 +340,30 @@ function renderRequest(item) {
   recruit.append(identity);
   const request=row.insertCell();
   request.textContent=format(item.created_at)+(item.origin==='site' ? ' · Site' : ' · Instagram (manual)');
-  if (item.attribution) {
-    const details=document.createElement('details');
-    details.className='request-attribution';
-    const summary=document.createElement('summary');
-    summary.textContent='UTMs';
-    summary.setAttribute('aria-label','Origem e campanha');
-    details.append(summary);
-    const fields=[['utm_source','Origem'],['utm_medium','Meio'],['utm_campaign','Campanha'],['utm_content','Conteúdo'],['utm_term','Termo']];
-    for (const [key,label] of fields) {
-      if (!item.attribution[key]) continue;
-      const line=document.createElement('div');
-      line.textContent=label+' · '+item.attribution[key];
-      details.append(line);
-    }
-    request.append(details);
+  const progress=renderProgress(item);
+  const expand=document.createElement('button');
+  expand.type='button';expand.textContent='Acompanhar';
+  expand.setAttribute('aria-expanded','false');
+  expand.setAttribute('aria-controls',progress.row.id);
+  expand.addEventListener('click',()=>{
+    progress.row.hidden=!progress.row.hidden;
+    expand.setAttribute('aria-expanded',String(!progress.row.hidden));
+    if (!progress.row.hidden) progress.checkDelivery();
+  });
+  row.cells[0].append(' ',expand);
+  const campaign=item.campaign_name ?? item.attribution?.utm_campaign;
+  if (campaign) {
+    const tag=document.createElement('div');
+    tag.className='campaign-label';
+    tag.textContent=campaign+(item.creative_name ? ' · '+item.creative_name : '');
+    tag.title=tag.textContent;
+    request.append(tag);
+  }
+  if (item.excluded) {
+    const tag=document.createElement('span');
+    tag.className='stage-unknown';
+    tag.textContent=' · '+(item.classification ?? 'Conta técnica');
+    email.after(tag);
   }
   row.insertCell().textContent=item.allowed ? 'Autorizado' : 'Pendente';
   row.insertCell().textContent=item.play_at ? 'Confirmado' : 'Pendente';
@@ -241,19 +380,38 @@ function renderRequest(item) {
     });
     mail.append(button);
   } else mail.textContent='Aguarda autorização nos dois sistemas';
-  return row;
+  return [row,progress.row];
 }
 async function refresh(manual=false) {
-  if (!signedIn || $('dashboard').hidden || refreshing || (!manual && (document.hidden || checked().length))) return;
+  if (!signedIn || $('dashboard').hidden || (!manual && (document.hidden || checked().length || $('requests').querySelector('.recruit-progress:not([hidden])')))) return;
+  if (refreshing) { if (manual) refreshQueued=true; return; }
   const requestedSession=sessionRevision;
   refreshing=true;
   try {
-    const data=await (await call('overview',{period:$('period').value,before})).json();
+    const data=await (await call('intelligence',{period:$('period').value,before,filter:$('recruit-filter').value})).json();
     if (sessionRevision===requestedSession) render(data);
   } catch(problem){info(problem.message);}
-  finally{refreshing=false;}
+  finally{refreshing=false;if(refreshQueued){refreshQueued=false;refresh(true);}}
 }
 $('period').addEventListener('change',()=>{before=null;refresh(true);});
+$('recruit-filter').addEventListener('change',()=>{before=null;refresh(true);});
+$('saved-mapping').addEventListener('change',event=>{
+  const selected=availableMappings.find(item=>JSON.stringify([item.utm_campaign,item.utm_content,item.utm_term])===event.target.value);
+  for (const name of ['utm_campaign','utm_content','utm_term','campaign_id','campaign_name','creative_name']) {
+    $('campaign-map').elements[name].value=selected?.[name] ?? '';
+  }
+});
+formHandler('campaign-map',async fields=>{
+  await call('intelligence/campaign',Object.fromEntries(fields));
+  info('Mapeamento salvo.'); await refresh(true);
+});
+formHandler('classification',async fields=>{
+  const label=fields.get('label');
+  const email=fields.get('email');
+  if (!window.confirm(label ? 'Confirma que '+email+' é uma conta '+label+'?' : 'Remover a classificação manual de '+email+'?')) return;
+  await call('intelligence/classification',{email,label});
+  $('classification').reset();info('Classificação atualizada.'); await refresh(true);
+});
 $('refresh').addEventListener('click',()=>refresh(true));
 $('next').addEventListener('click',()=>{before=next;refresh(true);});
 $('logout').addEventListener('click',async()=>{

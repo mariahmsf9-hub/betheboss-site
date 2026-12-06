@@ -290,6 +290,34 @@ export async function handleZero(request,env,url) {
       } catch { overview.campaigns=null; }
       return json(overview);
     }
+    if (route==='intelligence') {
+      return json(await rpc(env,'intelligence',{p_period:data.period,p_before:data.before?.created_at ?? null,
+        p_before_id:data.before?.id ?? null,p_filter:data.filter ?? 'all'},bearer));
+    }
+    if (route==='intelligence/campaign') {
+      await rpc(env,'save_campaign',{p_mapping:data},bearer);
+      return json({ok:true});
+    }
+    if (route==='intelligence/classification') {
+      await rpc(env,'set_commercial_label',{p_email:emailOf(data.email),p_label:data.label},bearer);
+      return json({ok:true});
+    }
+    if (route==='intelligence/delivery') {
+      if (!uuidPattern.test(data.id)) throw error(400,'Seleção inválida.');
+      const receipt=await rpc(env,'invite_receipt',{p_id:data.id},bearer);
+      if (!uuidPattern.test(receipt) || !env.BTB_ZERO_RESEND_KEY) return json({status:null});
+      try {
+        const delivery=await fetch('https://api.resend.com/emails/'+receipt,{
+          headers:{Authorization:'Bearer '+env.BTB_ZERO_RESEND_KEY},signal:AbortSignal.timeout(6000),
+        });
+        if (!delivery.ok) return json({status:null});
+        const result=await delivery.json();
+        const visible=['delivered','sent','queued','delivery_delayed','bounced','failed','complained'];
+        return json({status:visible.includes(result.last_event) ? result.last_event : null,
+          at:typeof result.last_event_at==='string' && Number.isFinite(Date.parse(result.last_event_at))
+            ? result.last_event_at : null});
+      } catch { return json({status:null}); }
+    }
     if (route==='send') return await sendAuthorization(env,bearer,data.id,local);
     if (route==='export') {
       const addresses=await rpc(env,'manage',{p_action:'export'},bearer);

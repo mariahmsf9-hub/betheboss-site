@@ -45,9 +45,22 @@ details form{margin-top:.8rem;max-width:36rem}
 .recruit-identity,.recruit-contact{display:flex;align-items:center;gap:.45rem}
 .recruit-contact{flex-wrap:nowrap;margin:0}
 #recruit-requests button:not(.action),.recruit-contact .open-instagram{min-height:30px;padding:.25rem .45rem;font-size:13px}
-.request-attribution{display:inline-block;margin-inline-start:.55rem;border:0;padding:0;vertical-align:middle}
-.request-attribution summary{min-height:0}
-.request-attribution div{white-space:normal;overflow-wrap:anywhere}
 @media (max-width: 700px), (pointer: coarse) {
   #recruit-requests button:not(.action),.recruit-contact .open-instagram{min-height:44px}
 }
+.campaign-funnel th,.campaign-funnel td{min-width:6rem}
+.campaign-funnel :is(th,td):first-child{min-width:14rem}
+.campaign-funnel :is(th,td):last-child{min-width:14rem}
+.campaign-label{display:inline-block;max-width:18rem;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;margin-inline-start:.45rem;color:var(--light)}
+.requests-table .recruit-progress td{text-align:left;white-space:normal;background:var(--black);padding:.7rem}
+.recruit-progress[hidden]{display:none}
+.stage-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));width:min(100%,calc(95vw - 2.75rem));gap:.45rem;margin:0 0 .65rem}
+.stage-list>div{padding:.4rem .55rem;border:1px solid var(--line);border-radius:.3rem;overflow-wrap:anywhere}
+.stage-list dt{color:var(--muted);font-size:.82rem}
+.stage-list dd{margin:.15rem 0 0;font-weight:700}
+.stage-done{color:#afe2a8}
+.stage-pending{color:var(--light)}
+.stage-unknown{color:#c1c5bd}
+.attribution-audit{max-width:min(100%,calc(95vw - 2.75rem));white-space:normal;overflow-wrap:anywhere;font-size:.81rem}
+#campaign-map,#classification{width:100%;grid-template-columns:minmax(0,1fr)}
+:is(#campaign-map,#classification) :is(.field,input,select){min-width:0;max-width:100%}

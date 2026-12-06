@@ -56,16 +56,44 @@
       <p class="hint" id="synced"></p>
       <details class="admin-panel" id="campaign-report">
         <summary>Conversões por campanha</summary>
-        <p class="hint">Os totais seguem a data da solicitação no período selecionado. Apenas contas criadas depois do pedido entram nas etapas de cadastro, confirmação, avaliação e missões.</p>
+        <p class="hint">O período seleciona a data do pedido. As etapas do jogador consideram contas criadas a partir do pedido. O retorno no 7º dia usa atividade finalizada entre 168 e 192 horas após o cadastro.</p>
+        <p class="hint" id="unattributed"></p>
         <p id="campaign-status" role="status"></p>
         <div class="table-scroll" id="campaign-table" hidden>
-          <table><thead><tr><th scope="col">Campanha</th><th scope="col">Origem e meio</th><th scope="col">Solicitações únicas</th><th scope="col">Autorizados</th><th scope="col">Contas criadas</th><th scope="col">E-mails confirmados</th><th scope="col">Avaliações concluídas</th><th scope="col">Jogadores com missões</th></tr></thead><tbody id="campaigns"></tbody></table>
+          <table class="campaign-funnel"><thead><tr><th scope="col">Campanha</th><th scope="col">Criativo</th><th scope="col">Visitas atribuídas</th><th scope="col">Solicitações</th><th scope="col">Autorizados</th><th scope="col">Convites enviados</th><th scope="col">Contas criadas</th><th scope="col">E-mails confirmados</th><th scope="col">Avaliações concluídas</th><th scope="col">Com atividade</th><th scope="col">Primeira missão</th><th scope="col">Retorno no 7º dia</th><th scope="col">Conversões</th></tr></thead><tbody id="campaigns"></tbody></table>
         </div>
+        <details>
+          <summary>Mapeamentos de campanhas e criativos</summary>
+          <form id="campaign-map" method="post">
+            <label class="field">Carregar mapeamento <select id="saved-mapping"><option value="">Novo mapeamento</option></select></label>
+            <label class="field">utm_campaign <input name="utm_campaign" required maxlength="96" pattern="[A-Za-z0-9_.\-]+" placeholder="ID ou código da campanha"></label>
+            <label class="field">ID principal da campanha (opcional) <input name="campaign_id" maxlength="96" pattern="[A-Za-z0-9_.\-]+" placeholder="Une códigos alternativos da mesma campanha"></label>
+            <label class="field">Nome da campanha <input name="campaign_name" required maxlength="120"></label>
+            <label class="field">utm_content (opcional) <input name="utm_content" maxlength="96" pattern="[A-Za-z0-9_.\-]+"></label>
+            <label class="field">utm_term (opcional) <input name="utm_term" maxlength="96" pattern="[A-Za-z0-9_.\-]+"></label>
+            <label class="field">Nome do criativo (opcional) <input name="creative_name" maxlength="120"></label>
+            <p class="hint">Para nomear um criativo, informe utm_content ou utm_term. Salvar a mesma combinação atualiza o mapeamento.</p>
+            <button class="action">Salvar mapeamento</button>
+          </form>
+        </details>
       </details>
       <dl class="metrics" id="metrics" aria-label="Indicadores"></dl>
       <section class="admin-panel" id="recruit-requests">
         <h2>Solicitações e autorizações</h2>
         <div class="toolbar">
+          <label>Filtrar recrutas
+            <select id="recruit-filter">
+              <option value="all">Todos</option>
+              <option value="pending">Aguardando autorização</option>
+              <option value="uninvited">Autorizados sem convite</option>
+              <option value="invited">Convidados sem conta</option>
+              <option value="unconfirmed">Conta sem e-mail confirmado</option>
+              <option value="unassessed">Sem avaliação inicial</option>
+              <option value="no_mission">Sem primeira missão</option>
+              <option value="active">Ativos no período</option>
+              <option value="technical">DEV, TESTE e contas internas</option>
+            </select>
+          </label>
           <label><input type="checkbox" id="select-all"> Selecionar nesta página</label>
           <button type="button" id="approve">Autorizar no Supabase</button>
           <button type="button" id="confirm-play">Confirmar inclusão na Play</button>
@@ -74,6 +102,16 @@
           <table class="requests-table"><thead><tr><th scope="col">Seleção</th><th scope="col">Recruta</th><th scope="col">Solicitação</th><th scope="col">Supabase</th><th scope="col">Google Play</th><th scope="col">Aviso por e-mail</th></tr></thead><tbody id="requests"></tbody></table>
         </div>
         <button type="button" id="next" hidden>Próxima página</button>
+        <details><summary>Classificar conta ou solicitação por e-mail</summary>
+          <form id="classification" method="post">
+            <label class="field">E-mail exato do registro <input name="email" type="email" required maxlength="254"></label>
+            <label class="field">Classificação
+              <select name="label"><option value="">Sem classificação manual</option><option value="DEV">DEV</option><option value="TESTE">TESTE</option></select>
+            </label>
+            <p class="hint">Marque somente as contas técnicas confirmadas. A classificação fica fora dos indicadores comerciais e preserva o registro.</p>
+            <button class="action">Salvar classificação</button>
+          </form>
+        </details>
         <details><summary>Registrar e-mail recebido pelo Instagram</summary>
           <form id="manual" method="post">
             <label class="field">E-mail Google <input type="email" name="email" required></label>
