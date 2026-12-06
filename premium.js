@@ -40,47 +40,6 @@ rankImage.addEventListener('error', () => {
   if (rankSource.hasAttribute('srcset')) rankSource.removeAttribute('srcset');
 });
 
-const storeStatus = document.querySelector('#disponibilidade-lojas');
-// Set the official listing URL here when the store is ready.
-const stores = {
-  'google-play': {
-    url: null,
-    unavailable: 'O alistamento pela Google Play ainda não está aberto ao público.',
-  },
-  'app-store': {
-    url: null,
-    unavailable: 'O BETHEBOSS ainda não está disponível na App Store.',
-  },
-};
-document.querySelectorAll('.pass-actions button[data-store]').forEach(button => {
-  button.addEventListener('click', () => {
-    const store = stores[button.dataset.store];
-    if (store.url) {
-      window.location.assign(store.url);
-      return;
-    }
-    storeStatus.textContent = store.unavailable;
-  });
-});
-
-const floatingOffer = document.querySelector('.offer-floating');
-if (floatingOffer && 'IntersectionObserver' in window) {
-  const observed = document.querySelectorAll('.offer-cta:not(.offer-floating), .pass-commercial, .trailer-button, .rank-control, .footer');
-  const visible = new Set();
-  const updateFloatingOffer = () => {
-    floatingOffer.hidden = window.scrollY < 72 || visible.size > 0;
-  };
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) visible.add(entry.target);
-      else visible.delete(entry.target);
-    });
-    updateFloatingOffer();
-  });
-  observed.forEach(element => observer.observe(element));
-  window.addEventListener('scroll', updateFloatingOffer, {passive:true});
-}
-
 const container = document.querySelector('#trailer-player');
 const sound = document.querySelector('#trailer-sound');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;

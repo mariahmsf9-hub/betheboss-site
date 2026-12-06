@@ -31,7 +31,7 @@ h1 span{color:var(--gold)}
 h2{margin-bottom:1.15rem;font-size:clamp(2.8rem,5.25vw,5.4rem);max-width:18ch}
 h3{line-height:1.15}
 .lead{font-size:clamp(1rem,2vw,1.25rem);color:#d7dfcf;max-width:36ch;margin-bottom:1.75rem}
-.actions,.channels{display:flex;flex-wrap:wrap;gap:.8rem}
+.actions{display:flex;flex-wrap:wrap;gap:.8rem}
 .subnote{color:var(--muted);font-size:.82rem;margin:.9rem 0 0}
 .hero-visual{position:relative;align-self:stretch;min-height:100%;isolation:isolate}
 .hero-visual::after{content:"";position:absolute;z-index:-1;inset:12% 0 12% 8%;border:1px solid #85916f57;transform:skewY(-7deg)}
@@ -84,7 +84,7 @@ figcaption{padding:.65rem .9rem;color:#d8dfd2;font-size:.86rem}
   .top-inner{min-height:4.1rem}
   .brand{width:92px;height:49px}
   .hero-visual{height:340px}
-  .actions,.channels{gap:.55rem}
+  .actions{gap:.55rem}
   .button{padding-inline:.75rem;font-size:.86rem}
   .signal-grid{grid-template-columns:1fr 1fr;gap:.55rem}
   .signal-grid span:nth-child(3){border:0}
@@ -129,10 +129,6 @@ figcaption{padding:.65rem .9rem;color:#d8dfd2;font-size:.86rem}
 .portrait img{width:100%;height:auto;object-fit:contain}
 .commercial-section{width:min(1320px,calc(100% - 2.5rem));padding-block:clamp(1.65rem,3.5vw,3.5rem)}
 .commercial-section h2{font-size:clamp(2.5rem,4.5vw,4.4rem)}
-.content-offer-cta{margin-top:1rem}
-.offer-floating{position:fixed;z-index:5;inset-inline-end:max(1rem,env(safe-area-inset-right));inset-block-end:calc(.85rem + env(safe-area-inset-bottom));width:max-content;max-width:min(90vw,calc(100% - 2rem));height:46px;min-height:44px;padding:.3rem .85rem;font-size:clamp(.72rem,2.75vw,.86rem);box-shadow:0 4px 24px #080d0ac2}
-.offer-floating[hidden]{display:none}
-body:has(:focus-visible):not(:has(.offer-floating:focus-visible)) .offer-floating{visibility:hidden}
 .investment-copy{text-align:center;padding-block:clamp(1.05rem,1.5vw,1.4rem)}
 .investment-copy h2{max-width:none;margin:0 auto .75rem}
 .investment-copy>p:not(.eyebrow){max-width:120ch;margin:0 auto .4rem;color:var(--muted);line-height:1.5}
@@ -155,16 +151,12 @@ body:has(:focus-visible):not(:has(.offer-floating:focus-visible)) .offer-floatin
 .pass-access{margin:0;color:var(--white);font-weight:700}
 .pass-benefits.check-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1.2rem;margin:0}
 .pass-benefits li{min-width:0}
-.pass-message,.pass-actions{grid-column:1/-1;text-align:center}
+.pass-message,.pass-trial{grid-column:1/-1;text-align:center}
 .pass-message{margin:0;padding:clamp(.75rem,1.6vw,1.1rem);border-block:1px solid var(--line);background:var(--black);font-size:clamp(1rem,1.4vw,1.16rem)}
 .pass-message strong{color:var(--light);font-weight:800}
-.pass-actions .channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;width:min(100%,47rem);margin-inline:auto}
-.pass-actions .button{display:flex;align-items:center;justify-content:center;gap:.55rem;height:64px;min-height:64px;padding:.35rem .55rem;background:var(--gold);color:var(--black);font-size:clamp(.72rem,1.15vw,.94rem)}
-.pass-actions .button:hover{background:var(--light)}
-.store-icon{width:1.35rem;height:1.35rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.store-label small{display:block;font-size:.85rem}
-.pass-store-status{margin:.75rem 0 0;color:var(--light)}
-.pass-store-status:empty{margin:0}
+.pass-trial h3{margin:0 0 .55rem;color:var(--light);font:800 clamp(1.75rem,3vw,2.5rem)/1.05 var(--heading)}
+.pass-trial p{margin:0;color:var(--white);font-size:clamp(.98rem,1.35vw,1.06rem);line-height:1.5}
+.pass-trial p + p{margin-top:.38rem}
 .season-notice{max-width:28rem;margin:1rem auto 0;padding:.75rem 1rem;border:1px solid var(--line);border-radius:8px;background:var(--military);font-size:.9rem}
 .season-notice strong{color:var(--light);text-transform:uppercase}
 .season-notice p{margin:.2rem 0 0}
@@ -185,8 +177,7 @@ body:has(:focus-visible):not(:has(.offer-floating:focus-visible)) .offer-floatin
 }
 @media(max-width:720px){
   .pass-commercial{grid-template-columns:minmax(0,1fr)}
-  .pass-benefits.check-list,.pass-actions .channels{grid-template-columns:minmax(0,1fr)}
-  .offer-floating{inset-inline:0;margin-inline:auto;max-width:min(90vw,calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+  .pass-benefits.check-list{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:480px){
   .commercial-section{width:calc(100% - 1.5rem)}
