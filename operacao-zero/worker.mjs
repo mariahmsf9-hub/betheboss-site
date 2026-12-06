@@ -149,13 +149,15 @@ async function submit(request,env,local,data,kind) {
   if (!uuidPattern.test(data.session)) throw error(400,'Sessão inválida.');
   if (kind==='request') {
     if (data.website) return json({ok:true});
-    const email=emailOf(data.email), instagram=instagramOf(data.instagram);
+    const email=emailOf(data.email);
+    const instagramInput=data.instagram ?? '';
+    const instagram=typeof instagramInput==='string' && !instagramInput.trim() ? '' : instagramOf(instagramInput);
     const rawName=typeof data.full_name==='string' ? data.full_name : '';
     const fullName=rawName.trim().replace(/\s+/gu,' ');
     if (fullName.length<2 || fullName.length>120 || !/\p{L}/u.test(fullName) || /\p{C}/u.test(rawName)) {
       throw error(400,'Informe seu nome completo.');
     }
-    if (!instagram) throw error(400,'Informe um usuário válido do Instagram, com até 30 caracteres. Use letras, números, pontos ou sublinhados, sem colar o link do perfil.');
+    if (instagram===null) throw error(400,'Deixe o Instagram em branco ou informe um usuário válido, sem colar o link do perfil.');
     if (!emailPattern.test(email) || email.length>254 ||
         data.adult!==true || data.privacy!==true) throw error(400,'Confira os campos e as confirmações.');
     if (local && !email.endsWith('@example.invalid')) throw error(400,'Na prévia, use um e-mail fictício @example.invalid.');

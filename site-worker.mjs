@@ -60,6 +60,18 @@ export default {
     if (enrollment) {
       headers.set('Cache-Control','no-store');
       headers.set('X-Robots-Tag','noindex, follow');
+      if (request.method==='GET' && response.ok) {
+        const page=await response.text();
+        const form=page.match(/<!-- operacao-zero:start -->([\s\S]*?)<!-- operacao-zero:end -->/)?.[1];
+        if (!form) return new Response(null,{status:503,headers:landingHeaders});
+        const capture=page.replace(/(<main id="conteudo">)[\s\S]*?(<\/main>)/,(_match,start,end)=>start+form+end)
+          .replace(/<nav aria-label="Navegação principal">[\s\S]*?<\/nav>/,'')
+          .replace(/<!-- beta-cta:start -->[\s\S]*?<!-- beta-cta:end -->/g,'')
+          .replace('href="#suporte"','href="mailto:murilomcf@hotmail.com"');
+        headers.delete('Content-Length');
+        headers.delete('ETag');
+        return new Response(capture,{status:response.status,headers});
+      }
     }
     if (legal.has(path)) {
       headers.set('Referrer-Policy', 'no-referrer');

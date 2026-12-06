@@ -63,16 +63,15 @@
           <input id="full-name" name="full_name" type="text" required minlength="2" maxlength="120" autocomplete="name">
           <label for="email">E-mail</label>
           <input id="email" name="email" type="email" required maxlength="254" autocomplete="email" aria-describedby="request-hint">
-          <label for="instagram">Usuário no Instagram</label>
-          <input id="instagram" name="instagram" type="text" required maxlength="35" pattern="\s*@?[A-Za-z0-9._]{1,30}\s*" autocapitalize="none" spellcheck="false" aria-describedby="instagram-hint">
-          <p id="instagram-hint">Podemos avisar você por Direct sobre a autorização.</p>
+          <label for="instagram">Usuário no Instagram (opcional)</label>
+          <input id="instagram" name="instagram" type="text" maxlength="35" pattern="\s*@?[A-Za-z0-9._]{1,30}\s*" autocapitalize="none" spellcheck="false" aria-describedby="instagram-hint">
+          <p id="instagram-hint">Se informar seu perfil, podemos entrar em contato pelo Direct.</p>
           <label class="beta-check"><input name="adult" type="checkbox" required><span>Confirmo que tenho 18 anos completos ou mais.</span></label>
           <label class="beta-check"><input name="privacy" type="checkbox" required><span>Li e concordo com a <a href="/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>.</span></label>
           <div hidden><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
-          <button class="button" type="submit" disabled>Solicitar alistamento</button>
+          <button class="button" type="submit" disabled>ACESSAR O SITE</button>
         </form>
-        <p id="confirmacao" class="beta-status" role="status"></p>
-        <p class="beta-play">Já recebeu a autorização? <a class="text-link" id="beta-play-link" href="https://play.google.com/apps/testing/com.betheboss.app" target="_blank" rel="noopener noreferrer">Abra o teste na Google Play</a>.</p>
+        <p id="confirmacao" class="beta-status" role="status" tabindex="-1"></p>
       </div>
     </section>
     <!-- operacao-zero:end -->

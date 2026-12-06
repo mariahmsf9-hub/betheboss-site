@@ -14,15 +14,14 @@ if (form) {
     return fetch('/api/zero/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({session,...data}),keepalive:true});
   }
-  let preview=false, closed=false;
+  let closed=false;
   const closedMessage='Todas as vagas desta turma do Beta já foram preenchidas.';
 
   async function configureForm() {
     const result=await fetch('/api/zero/config');
     if (!result.ok) throw new Error('O formulário está indisponível no momento.');
     const config=await result.json();
-    preview=config.preview;
-    if (preview) {
+    if (config.preview) {
       document.querySelector('#preview-label').hidden=false;
       document.querySelector('#request-hint').append(' Na homologação, use um endereço fictício @example.invalid.');
     }
@@ -41,7 +40,6 @@ if (form) {
     },{threshold:.15});
     observer.observe(section);
   } else record('visit').catch(()=>{});
-  document.querySelector('#beta-play-link').addEventListener('click',()=>{record('play').catch(()=>{});});
 
   form.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -58,8 +56,9 @@ if (form) {
       if (!result.ok) throw new Error(data.error);
       if (data.created===true) window.btbMarketing?.lead();
       form.reset();
-      confirmation.textContent=preview ? 'Solicitação de teste recebida.' :
-        'Solicitação recebida. Após a autorização, você receberá as instruções de instalação por e-mail ou Direct no Instagram.';
+      form.hidden=true;
+      confirmation.textContent='Dados recebidos. Aguarde as instruções de acesso por e-mail. Se você informou seu Instagram, a equipe também poderá falar com você pelo Direct.';
+      confirmation.focus({preventScroll:true});
     } catch(error) {
       confirmation.textContent=closed ? closedMessage : error.message || 'Tente novamente.';
     } finally {

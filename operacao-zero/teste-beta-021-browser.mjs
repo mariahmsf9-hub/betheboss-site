@@ -70,12 +70,14 @@ try {
     await checkWidth();
     await page.locator('#alistamento').screenshot({path:path.join(evidence,'Beta-mobile.png')});
     const form=page.locator('#solicitacao');
-    const submit=form.getByRole('button',{name:'Solicitar alistamento'});
+    const submit=form.getByRole('button',{name:'ACESSAR O SITE'});
     const address='beta021-'+crypto.randomUUID()+'@example.invalid';
-    const complete=async()=>{
+    assert.equal(await page.locator('.hero, #passe').count(),0);
+    assert.equal(await page.locator('main a[href*="play.google.com"]').count(),0);
+    const complete=async(instagram='')=>{
       await form.getByLabel('Nome completo').fill('Recruta Sintético 02.1');
       await form.getByLabel('E-mail').fill(address);
-      await form.getByLabel('Usuário no Instagram').fill('@recruta.teste');
+      await form.getByLabel('Usuário no Instagram').fill(instagram);
       await form.getByText('Confirmo que tenho 18').click();
       await form.getByText('Li e concordo', {exact:false}).click();
     };
@@ -89,11 +91,17 @@ try {
       const response=await responsePromise;
       assert.equal(response.status(),200);
       assert.equal((await response.json()).created,created);
-      await page.getByText('Solicitação de teste recebida.').waitFor();
-      if(created) await complete();
+      await page.getByText('Dados recebidos.',{exact:false}).waitFor();
+      assert.equal(new URL(page.url()).pathname,'/alistamento');
+      assert(await form.isHidden());
+      if(created) {
+        await page.reload();
+        await page.waitForFunction(()=>!document.querySelector('#solicitacao button[type=submit]').disabled);
+        await complete('@recruta.teste');
+      }
     }
     await fs.writeFile(path.join(evidence,'fixture-email.txt'),address);
-    outcomes.push('Desktop e celular sem rolagem horizontal; envio real em homologação, duplicata ignorada, UTM com consentimento.');
+    outcomes.push('Desktop e celular sem rolagem horizontal; envio sem Instagram em homologação; duplicata ignorada; UTM preservado; confirmação sem redirecionamento.');
     await page.goto(local+'/admin');
     await page.getByRole('heading',{name:'Central de Comando'}).waitFor();
     assert.equal(await page.locator('#solicitacao').count(),0);
@@ -120,7 +128,7 @@ try {
     assert.equal(await page.evaluate(()=>window.fbq.queue.filter(item=>item[2]==='PageView').length),1);
     await complete();
     await submit.click();
-    await page.getByText('Solicitação recebida.',{exact:false}).waitFor();
+    await page.getByText('Dados recebidos.',{exact:false}).waitFor();
     const events=await page.evaluate(()=>window.fbq.queue.map(item=>Array.from(item)));
     assert.equal(events.filter(e=>e[2]==='Lead').length,1);
     assert(!JSON.stringify(events).includes(address));

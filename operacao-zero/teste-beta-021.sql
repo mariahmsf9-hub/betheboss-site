@@ -17,14 +17,15 @@ begin
   assert not has_table_privilege('authenticated','btb_zero.requests','SELECT');
   assert not has_table_privilege('service_role','btb_zero.beta_021_capacity','UPDATE');
 
-  result := public.btb_zero_register_beta_021(repeat('d',64),actor,first_email,'demo.beta',true,true,
+  result := public.btb_zero_register_beta_021(repeat('d',64),actor,first_email,'',true,true,
     '{"utm_source":"instagram","email":"ignored@example.invalid"}','Lúcia Exemplo de Teste');
   assert result->>'created' = 'true';
   select id into strict first_request from btb_zero.requests
-    where email=first_email and full_name='Lúcia Exemplo de Teste' and attribution='{"utm_source":"instagram"}'::jsonb;
+    where email=first_email and instagram='' and full_name='Lúcia Exemplo de Teste' and attribution='{"utm_source":"instagram"}'::jsonb;
   assert public.btb_zero_register_beta_021(repeat('d',64),actor,first_email,'double',true,true,
     null,'Nome da Repetição')->>'created'='false';
-  assert (select full_name='Lúcia Exemplo de Teste' from btb_zero.requests where id=first_request);
+  assert (select full_name='Lúcia Exemplo de Teste' and instagram='' from btb_zero.requests where id=first_request);
+  assert not exists(select from btb_commercial.beta_signup_allowlist where email=first_email);
   assert public.btb_zero_register_beta_021(repeat('d',64),actor,second_email,'demo.two',true,true,
     null,'Operador Sintético')->>'created'='true';
   select id into strict second_request from btb_zero.requests where email=second_email;

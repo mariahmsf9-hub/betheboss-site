@@ -27,23 +27,25 @@ test('hosted form works without a challenge and keeps origin, server validation 
     assert.match(url,/\/rest\/v1\/rpc\/btb_zero_register_beta_021$/);
     const data=JSON.parse(options.body);
     assert.equal(data.p_email,application.email);
-    assert.equal(data.p_instagram,'tester.demo');
+    assert.equal(data.p_instagram,intercepted.mock.callCount()===0 ? 'tester.demo' : '');
     assert.match(data.p_client,/^[0-9a-f]{64}$/);
-    const first=intercepted.mock.callCount()===0;
-    return Response.json({accepted:first,created:first});
+    const accepted=intercepted.mock.callCount()<2;
+    return Response.json({accepted,created:accepted});
   });
   const registered=await post('request',{...application,instagram:'  @Tester.DEMO  '});
   assert.equal(registered.status,200);
   assert.equal((await registered.json()).created,true);
-  for (const instagram of ['', '..', 'tester..demo', 'demo.', '@@demo', 'https://instagram.com/demo', 'a'.repeat(31)]) {
+  const {instagram:ignored,...withoutInstagram}=application;
+  assert.equal((await post('request',withoutInstagram)).status,200);
+  for (const instagram of ['..', 'tester..demo', 'demo.', '@@demo', 'https://instagram.com/demo', 'a'.repeat(31)]) {
     assert.equal((await post('request',{...application,instagram})).status,400);
   }
-  assert.equal((await post('request',application)).status,429);
+  assert.equal((await post('request',withoutInstagram)).status,429);
   assert.equal((await post('request',{...application,adult:false})).status,400);
   assert.equal((await post('request',application,{origin:'https://example.invalid'})).status,403);
   assert.equal((await post('request',{...application,ignored:'x'.repeat(4200)})).status,413);
   assert.equal((await post('request',{...application,website:'robot'})).status,200);
-  assert.equal(intercepted.mock.callCount(),2);
+  assert.equal(intercepted.mock.callCount(),3);
 });
 
 test('authorization email is sent only after database approval and records a provider receipt',async t=>{

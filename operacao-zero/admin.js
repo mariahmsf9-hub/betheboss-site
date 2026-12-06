@@ -181,7 +181,8 @@ function renderRequest(item) {
   const instagram=(item.instagram ?? '').trim().replace(/^@/,'');
   const contact=document.createElement('div');
   contact.className='recruit-contact';
-  if (instagram.length<=30 && /^[a-z0-9_]+(?:\.[a-z0-9_]+)*$/i.test(instagram)) {
+  const hasInstagram=instagram.length<=30 && /^[a-z0-9_]+(?:\.[a-z0-9_]+)*$/i.test(instagram);
+  if (hasInstagram) {
     const profile='https://www.instagram.com/'+instagram.toLowerCase()+'/';
     for (const label of ['@'+instagram,'Abrir Instagram']) {
       const link=document.createElement('a');
@@ -192,7 +193,7 @@ function renderRequest(item) {
   } else {
     contact.append(instagram ? '@'+instagram : 'Instagram não informado');
   }
-  if (item.allowed && item.approved_at && item.play_at) {
+  if (hasInstagram && item.allowed && item.approved_at && item.play_at) {
     const copy=document.createElement('button');
     copy.type='button'; copy.textContent='Copiar mensagem';
     copy.addEventListener('click',async()=>{
