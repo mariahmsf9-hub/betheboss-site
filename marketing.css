@@ -11,6 +11,7 @@
   font: .875rem/1.38 system-ui, sans-serif;
 }
 .marketing-fixed { position: fixed; z-index: 9; inset: auto 0 0; }
+body:has(.marketing-fixed:not([hidden])) { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 .marketing-choice[hidden] { display: none; }
 .marketing-choice p { margin: .13rem 0 0; }
 .marketing-choice a { color: #F2D38A; text-decoration: underline; }
@@ -29,4 +30,5 @@
 .marketing-choice button:focus-visible, .marketing-settings:focus-visible { outline: 2px solid #F2D38A; outline-offset: 3px; }
 @media (max-width: 720px) {
   .marketing-choice { display: grid; justify-content: stretch; gap: .4rem; font-size: .8rem; }
+  body:has(.marketing-fixed:not([hidden])) { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
 }

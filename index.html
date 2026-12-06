@@ -264,7 +264,7 @@
           <label class="beta-check"><input name="adult" type="checkbox" required><span>Confirmo que tenho 18 anos completos ou mais.</span></label>
           <label class="beta-check"><input name="privacy" type="checkbox" required><span>Li e concordo com a <a href="/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>.</span></label>
           <div hidden><input name="website" type="text" tabindex="-1" autocomplete="off"></div>
-          <button class="button" type="submit" disabled>ACESSAR O SITE</button>
+          <button class="button" type="submit" disabled>CADASTRAR</button>
           <div class="beta-notes">
             <p class="beta-offer">30 DIAS DE ACESSO GRATUITO</p>
             <p>Você não precisa pagar nada, informar cartão de crédito ou contratar qualquer assinatura.</p>
@@ -272,7 +272,13 @@
             <p>Você receberá por e-mail o link para baixar o aplicativo. Caso prefira receber também pelo Direct, informe seu Instagram.</p>
           </div>
         </form>
-        <p id="confirmacao" class="beta-status" role="status" tabindex="-1"></p>
+        <p id="confirmacao" class="beta-status" role="status"></p>
+        <section id="solicitacao-recebida" class="beta-confirmation" aria-labelledby="solicitacao-titulo" hidden>
+          <h2 id="solicitacao-titulo" tabindex="-1">SOLICITAÇÃO RECEBIDA!</h2>
+          <p>Em breve, você receberá por e-mail as instruções para baixar o aplicativo e iniciar seu treinamento.</p>
+          <p>Caso tenha informado seu Instagram, nossa equipe também poderá entrar em contato pelo Direct.</p>
+          <button type="button" class="button" id="acessar-site">ACESSAR O SITE</button>
+        </section>
       </div>
     </div>
     <div class="beta-cookie-slot" id="beta-cookie-slot"></div>

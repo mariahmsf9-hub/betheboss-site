@@ -70,14 +70,25 @@
   section.hidden = Boolean(choice);
   section.innerHTML = '<div class="marketing-copy"><strong id="cookie-title">Utilizamos cookies</strong><p>Utilizamos cookies para melhorar sua experiência e medir o desempenho de nossas campanhas. <a href="/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a></p></div><div class="marketing-actions"><button type="button" data-choice="allow">Aceitar</button><button type="button" data-choice="deny">Recusar</button></div>';
   const preferences = document.querySelector('#marketing-settings');
+  const preferencesHome = preferences?.parentElement;
+  const preferencesNext = preferences?.nextElementSibling;
   const cookieSlot = document.querySelector('#beta-cookie-slot');
-  if (cookieSlot) {
-    cookieSlot.append(section);
-    if (preferences) cookieSlot.append(preferences);
-  } else {
-    section.classList.add('marketing-fixed');
-    document.body.append(section);
+  const entryDialog = document.querySelector('#alistamento');
+  function placeCookieControls() {
+    const inDialog = cookieSlot && entryDialog?.open;
+    section.classList.toggle('marketing-fixed', !inDialog);
+    if (inDialog) {
+      cookieSlot.append(section);
+      if (preferences) cookieSlot.append(preferences);
+    } else {
+      document.body.append(section);
+      if (preferences) preferencesHome.insertBefore(preferences,preferencesNext);
+    }
   }
+  placeCookieControls();
+  if (entryDialog) new MutationObserver(placeCookieControls).observe(entryDialog,{
+    attributes:true,attributeFilter:['open'],
+  });
   preferences?.addEventListener('click', event => {
     event.preventDefault();
     section.hidden = false;

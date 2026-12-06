@@ -262,6 +262,15 @@ html:has(.beta-dialog[open]) { overflow: hidden; }
 .beta-panel #preview-label { margin: 0 0 .45rem; }
 .beta-status { margin: 0; }
 .beta-status:not(:empty) { margin-top: .65rem; }
+.beta-confirmation h2 {
+  max-width: none;
+  margin: .45rem 0 .85rem;
+  color: #F2D38A;
+  font: 800 clamp(1.9rem, 6vw, 2.6rem)/1.08 "Barlow Condensed", sans-serif;
+}
+.beta-confirmation h2:focus { outline: none; }
+.beta-confirmation p { margin: 0 0 .85rem; font-size: clamp(1rem, 2vw, 1.125rem); line-height: 1.55; }
+.beta-confirmation .button { margin-top: .5rem; }
 .beta-cookie-slot { align-self: end; }
 .beta-cookie-slot:has(.marketing-choice:not([hidden])) .marketing-settings { display: none; }
 .beta-cookie-slot .marketing-settings {
