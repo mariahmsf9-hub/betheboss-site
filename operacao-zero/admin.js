@@ -206,8 +206,9 @@ function renderProgress(item) {
   }
   timeStage(list,'Conta criada',item.account_created_at);
   timeStage(list,'E-mail confirmado',item.email_confirmed_at);
-  if (item.last_sign_in_at) timeStage(list,'Última autenticação no Supabase',item.last_sign_in_at);
-  else addStage(list,'Última autenticação no Supabase','unknown','NÃO MENSURÁVEL');
+  const authenticationLabel='ÚLTIMA AUTENTICAÇÃO REGISTRADA';
+  if (item.last_sign_in_at) timeStage(list,authenticationLabel,item.last_sign_in_at);
+  else addStage(list,authenticationLabel,'unknown','Sem registro');
   addStage(list,'Último acesso ao aplicativo','unknown','NÃO MENSURÁVEL');
   if (item.last_activity_at) timeStage(list,'Última atividade finalizada',item.last_activity_at);
   else addStage(list,'Última atividade finalizada','unknown','Nenhuma atividade registrada');

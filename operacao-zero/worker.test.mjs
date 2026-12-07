@@ -68,6 +68,7 @@ test('authorization email is sent only after database approval and records a pro
       assert.doesNotMatch(body.html,/>https:\/\/play\.google\.com/);
       assert.match(body.html,/comercial-media\/logo-oficial\.png/);
       for (const content of [body.html,body.text]) {
+        assert.match(content,/acesso antecipado ao BETHEBOSS pelo teste fechado da Google Play\./);
         assert.match(content,/Realize seu cadastro utilizando o e-mail autorizado\./);
         assert.match(content,/Sua evolução começa agora\./);
         assert.doesNotMatch(content,/30 dias|fundadores/i);

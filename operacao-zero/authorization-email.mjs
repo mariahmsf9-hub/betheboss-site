@@ -1,5 +1,6 @@
 const headline = 'ALISTAMENTO AUTORIZADO';
 const opening = 'Recruta, sua solicitação foi aprovada. Você está autorizado a ingressar no campo de treinamento do BE THE BOSS.';
+const earlyAccess = 'Você recebeu acesso antecipado ao BETHEBOSS pelo teste fechado da Google Play. Nesta fase, você pode conhecer o aplicativo antes do lançamento público e receber atualizações durante o teste.';
 const action = 'INICIAR TREINAMENTO';
 const instructions = [
   'Aceite a participação no teste utilizando a conta Google informada no alistamento.',
@@ -14,7 +15,7 @@ export function authorizationEmail(playUrl) {
   return {
     subject: 'BETHEBOSS — Seu alistamento foi autorizado!',
     text: [
-      headline, '', opening, '', action, playUrl, '',
+      headline, '', opening, '', earlyAccess, '', action, playUrl, '',
       ...instructions.map((step, index) => (index + 1) + '. ' + step),
       '', closing, '', signature,
     ].join('\n'),
@@ -36,6 +37,7 @@ export function authorizationEmail(playUrl) {
           <td style="padding:26px 20px 28px;font-family:Arial,sans-serif;color:#F2F2ED;">
             <h1 style="margin:0 0 16px;color:#C5A66A;font-size:27px;line-height:32px;">${headline}</h1>
             <p style="margin:0 0 22px;color:#F2F2ED;font-size:16px;line-height:25px;">${opening}</p>
+            <p style="margin:0 0 22px;color:#F2F2ED;font-size:16px;line-height:25px;">${earlyAccess}</p>
             <table role="presentation" align="center" border="0" cellpadding="0" cellspacing="0" style="margin:0 auto;">
               <tr>
                 <td align="center" bgcolor="#C5A66A" style="background-color:#C5A66A;border-radius:4px;mso-padding-alt:14px 20px;">
