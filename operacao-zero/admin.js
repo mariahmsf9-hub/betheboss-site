@@ -152,7 +152,9 @@ function renderMappings(mappings) {
   availableMappings=mappings;
   select.replaceChildren(new Option('Novo mapeamento',''),...mappings.map(item=>{
     const raw=[item.utm_campaign,item.utm_content,item.utm_term].filter(Boolean).join(' / ');
-    return new Option(item.campaign_name+' · '+raw,JSON.stringify([item.utm_campaign,item.utm_content,item.utm_term]));
+    const scope=[item.utm_source,item.utm_medium].filter(Boolean).join(' / ');
+    return new Option(item.campaign_name+' · '+raw+(scope ? ' · '+scope : ''),
+      JSON.stringify([item.utm_campaign,item.utm_content,item.utm_term]));
   }));
   if ([...select.options].some(option=>option.value===current)) select.value=current;
 }
